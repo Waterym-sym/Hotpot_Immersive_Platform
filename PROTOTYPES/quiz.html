@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火锅知识问答 - 成都火锅文化平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+    <script src="js/playSpecStore.js"></script>
+    <script src="js/quizBank.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-canvas': '#0F0F0F',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .glass { background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(212, 162, 77, 0.2); }
+        .canvas-grid { background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 30px 30px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-hotpot-canvas text-white min-h-screen canvas-grid" x-data="quizApp()" x-init="buildPaper()">
+    <nav class="fixed top-0 w-full z-50 h-16 bg-hotpot-dark/90 border-b border-hotpot-gold/20 flex items-center justify-between px-4 md:px-6">
+        <div class="flex items-center gap-3 md:gap-4 min-w-0">
+            <a href="index.html" class="flex items-center gap-2 shrink-0 group" title="返回首页">
+                <div class="w-8 h-8 bg-hotpot-red rounded-full flex items-center justify-center group-hover:ring-2 ring-hotpot-gold/40 transition-all">
+                    <i class="fa-solid fa-arrow-left text-white text-xs"></i>
+                </div>
+                <div class="min-w-0">
+                    <span class="serif font-bold tracking-wider text-sm md:text-base block truncate">知识问答</span>
+                    <span class="text-[10px] text-gray-500 hidden sm:block">每日 / 自由 · EXP 结算</span>
+                </div>
+            </a>
+            <div class="h-8 w-px bg-white/10 shrink-0 hidden md:block"></div>
+            <a href="graph-explorer.html" class="text-xs text-gray-400 hover:text-hotpot-gold hidden lg:inline whitespace-nowrap">图谱探索</a>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="graph-explorer.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold" title="图谱探索"><i class="fa-solid fa-diagram-project text-sm"></i></a>
+            <a href="profile.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold" title="个人中心"><i class="fa-regular fa-user text-sm"></i></a>
+        </div>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row w-full min-h-screen pt-16">
+        <div class="lg:hidden flex gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 border-b border-hotpot-gold/20 bg-hotpot-dark/85 backdrop-blur-md shrink-0 items-center text-[11px] font-bold">
+            <a href="graph-explorer.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">图谱</a>
+            <a href="diy-base.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">DIY</a>
+            <a href="cook-timer.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">涮煮</a>
+            <span class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-hotpot-gold text-hotpot-dark">问答</span>
+            <a href="report.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">报告</a>
+            <a href="profile.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">我的</a>
+        </div>
+
+        <aside class="hidden lg:flex w-72 shrink-0 flex-col border-r border-hotpot-gold/20 glass sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto no-scrollbar p-6 gap-6">
+            <div>
+                <h2 class="text-[10px] text-hotpot-gold uppercase tracking-widest font-bold mb-4">试卷模式</h2>
+                <div class="bg-white/5 p-1 rounded-lg flex flex-col gap-1 text-xs font-bold">
+                    <button type="button" @click="mode='daily'; buildPaper()" :class="mode==='daily' ? 'bg-hotpot-gold text-hotpot-dark' : 'text-gray-400'" class="w-full text-left px-4 py-2.5 rounded-md transition-all">每日 10 题</button>
+                    <button type="button" @click="mode='free'; buildPaper()" :class="mode==='free' ? 'bg-hotpot-gold text-hotpot-dark' : 'text-gray-400'" class="w-full text-left px-4 py-2.5 rounded-md transition-all">自由练习</button>
+                </div>
+            </div>
+            <div class="glass rounded-xl p-4 border-hotpot-gold/25" x-show="!finished && paper.length">
+                <p class="text-[10px] text-gray-400 uppercase font-bold mb-2">答题进度</p>
+                <p class="text-2xl font-bold text-hotpot-gold font-mono"><span x-text="countAnswered()"></span><span class="text-gray-500 text-lg"> / </span><span x-text="paper.length"></span></p>
+                <p class="text-xs text-gray-500 mt-2">全部作答后再提交，得分与 EXP 在结算页显示。</p>
+            </div>
+            <div>
+                <h3 class="text-[10px] text-gray-400 uppercase tracking-widest font-bold mb-3">玩法导航</h3>
+                <nav class="space-y-1 text-sm">
+                    <a href="diy-base.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-sliders w-4 text-center"></i> 底料 DIY</a>
+                    <a href="cook-timer.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-stopwatch w-4 text-center"></i> 涮煮助手</a>
+                    <a href="quiz.html" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-hotpot-gold/15 text-hotpot-gold border border-hotpot-gold/35"><i class="fa-solid fa-circle-question w-4 text-center"></i> 知识问答</a>
+                    <a href="report.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-file-lines w-4 text-center"></i> 探索报告</a>
+                    <a href="profile.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-regular fa-user w-4 text-center"></i> 个人中心</a>
+                    <a href="graph-explorer.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold mt-3 pt-3 border-t border-white/10"><i class="fa-solid fa-diagram-project w-4 text-center"></i> 图谱探索</a>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="flex-1 min-w-0 px-4 md:px-8 py-6 lg:py-10 pb-20 overflow-y-auto">
+            <header class="mb-6 lg:mb-8 max-w-3xl">
+                <p class="text-[10px] text-hotpot-gold uppercase tracking-widest font-bold mb-2">互动玩法</p>
+                <h1 class="serif text-2xl md:text-4xl font-bold text-white tracking-tight">火锅知识问答</h1>
+                <p class="text-gray-400 text-sm mt-2">每日模式会避开 24h 内已做过的题；自由练习 EXP 减半。</p>
+            </header>
+
+            <div class="lg:hidden bg-white/5 p-1 rounded-lg flex text-xs font-bold w-full max-w-2xl mb-6">
+                <button type="button" @click="mode='daily'; buildPaper()" :class="mode==='daily' ? 'bg-hotpot-gold text-hotpot-dark' : 'text-gray-400'" class="flex-1 px-4 py-2 rounded-md transition-all">每日 10 题</button>
+                <button type="button" @click="mode='free'; buildPaper()" :class="mode==='free' ? 'bg-hotpot-gold text-hotpot-dark' : 'text-gray-400'" class="flex-1 px-4 py-2 rounded-md transition-all">自由练习</button>
+            </div>
+
+            <div class="max-w-2xl space-y-6">
+                <template x-if="!finished">
+                    <div class="space-y-6">
+                        <template x-for="(q, qi) in paper" :key="q.id">
+                            <div class="glass rounded-xl p-4 md:p-5">
+                                <p class="text-xs text-gray-500 mb-2">
+                                    <span x-text="q.difficulty === 'easy' ? '简单' : (q.difficulty === 'mid' ? '中等' : '困难')"></span>
+                                    · <span x-text="q.type === 'relation' ? '关联题' : '单选题'"></span>
+                                </p>
+                                <p class="font-bold mb-4 leading-snug" x-text="(qi+1) + '. ' + q.text"></p>
+                                <div class="space-y-2">
+                                    <template x-for="(opt, oi) in q.options" :key="oi">
+                                        <label class="flex items-start gap-3 text-sm cursor-pointer rounded-lg px-3 py-2 hover:bg-white/5 border border-transparent hover:border-white/10">
+                                            <input type="radio" :name="'q_'+q.id" :value="oi" x-model.number="answers[q.id]" class="accent-hotpot-red mt-0.5 shrink-0">
+                                            <span x-text="opt"></span>
+                                        </label>
+                                    </template>
+                                </div>
+                            </div>
+                        </template>
+                        <button type="button" @click="submit()" class="w-full py-3.5 bg-hotpot-red rounded-xl font-bold shadow-lg shadow-hotpot-red/20 hover:bg-red-700 transition-colors">提交答卷</button>
+                    </div>
+                </template>
+
+                <template x-if="finished">
+                    <div class="glass rounded-2xl p-6 md:p-8 space-y-4 border-hotpot-gold/35">
+                        <h2 class="text-xl font-bold text-hotpot-gold serif">结算</h2>
+                        <p>得分：<span class="text-2xl font-bold" x-text="result.score"></span> / <span x-text="result.total"></span></p>
+                        <p>正确率：<span x-text="result.pct"></span>%</p>
+                        <p class="text-sm text-gray-400">本场答题已计入 EXP（按难度加分）。</p>
+                        <div x-show="wrong.length">
+                            <h3 class="font-bold text-sm mb-2 text-hotpot-gold">错题回顾</h3>
+                            <ul class="text-sm text-gray-300 space-y-2 list-disc list-inside">
+                                <template x-for="w in wrong" :key="w.id">
+                                    <li><span x-text="w.text"></span> — 正确答案：<span class="text-green-400" x-text="w.correct"></span></li>
+                                </template>
+                            </ul>
+                        </div>
+                        <button type="button" @click="buildPaper(); finished=false" class="px-4 py-2 bg-white/10 hover:bg-white/15 border border-white/10 rounded-lg text-sm transition-colors">再来一轮</button>
+                    </div>
+                </template>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function quizApp() {
+            return {
+                mode: 'daily',
+                paper: [],
+                answers: {},
+                finished: false,
+                result: { score: 0, total: 0, pct: 0 },
+                wrong: [],
+                countAnswered() {
+                    return this.paper.filter((q) => Object.prototype.hasOwnProperty.call(this.answers, q.id)).length;
+                },
+                buildPaper() {
+                    this.finished = false;
+                    this.answers = {};
+                    const bank = window.hotpotQuizBank || [];
+                    const n = this.mode === 'daily' ? Math.min(10, bank.length) : Math.min(15, bank.length);
+                    let pool = [...bank];
+                    if (this.mode === 'daily') {
+                        pool = pool.filter((q) => hotpotPlaySpecStore.canUseQuestionToday(q.id));
+                    }
+                    pool.sort(() => Math.random() - 0.5);
+                    this.paper = pool.slice(0, n);
+                    if (this.paper.length < n) {
+                        const rest = bank.filter((b) => !this.paper.find((p) => p.id === b.id));
+                        rest.sort(() => Math.random() - 0.5);
+                        for (const q of rest) {
+                            if (this.paper.length >= n) break;
+                            if (this.mode === 'daily' && !hotpotPlaySpecStore.canUseQuestionToday(q.id)) continue;
+                            this.paper.push(q);
+                        }
+                    }
+                },
+                submit() {
+                    let score = 0;
+                    const wrong = [];
+                    this.paper.forEach((q) => {
+                        const a = this.answers[q.id];
+                        if (a === undefined || a === null) {
+                            wrong.push({ id: q.id, text: q.text, correct: q.options[q.correctIndex] });
+                            return;
+                        }
+                        if (Number(a) === q.correctIndex) {
+                            score++;
+                            let add = 5;
+                            if (q.difficulty === 'mid') add = 10;
+                            if (q.difficulty === 'hard') add = 16;
+                            if (this.mode === 'free') add = Math.floor(add / 2);
+                            hotpotPlaySpecStore.addExp(add, 'quiz', null);
+                            if (this.mode === 'daily') hotpotPlaySpecStore.markQuestionUsed(q.id);
+                        } else {
+                            wrong.push({ id: q.id, text: q.text, correct: q.options[q.correctIndex] });
+                        }
+                    });
+                    const total = this.paper.length;
+                    const pct = total ? Math.round((score / total) * 1000) / 10 : 0;
+                    hotpotPlaySpecStore.saveQuizSession({
+                        mode: this.mode,
+                        score,
+                        total,
+                        pct,
+                        at: Date.now()
+                    });
+                    this.wrong = wrong;
+                    this.result = { score, total, pct };
+                    this.finished = true;
+                }
+            };
+        }
+    </script>
+</body>
+</html>

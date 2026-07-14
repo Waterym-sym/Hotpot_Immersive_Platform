@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火锅文化探索报告</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+    <script src="js/playSpecStore.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-canvas': '#0F0F0F',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .glass { background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(212, 162, 77, 0.2); }
+        .canvas-grid { background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 30px 30px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-hotpot-canvas text-white min-h-screen canvas-grid" x-data="rv()" x-init="load()">
+    <nav class="fixed top-0 w-full z-50 h-16 bg-hotpot-dark/90 border-b border-hotpot-gold/20 flex items-center justify-between px-4 md:px-6 text-sm">
+        <div class="flex items-center gap-3 min-w-0">
+            <a href="index.html" class="flex items-center gap-2 shrink-0 group" title="返回首页">
+                <div class="w-8 h-8 bg-hotpot-red rounded-full flex items-center justify-center group-hover:ring-2 ring-hotpot-gold/40 transition-all">
+                    <i class="fa-solid fa-house text-white text-xs"></i>
+                </div>
+                <span class="serif font-bold tracking-wider text-hotpot-gold truncate hidden sm:inline">探索报告</span>
+            </a>
+            <span class="text-gray-500 text-xs hidden md:inline">MVP · 本地快照</span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="graph-explorer.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold" title="图谱探索"><i class="fa-solid fa-diagram-project text-sm"></i></a>
+            <a href="profile.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold" title="个人中心"><i class="fa-regular fa-user text-sm"></i></a>
+        </div>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row w-full min-h-screen pt-16">
+        <div class="lg:hidden flex gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 border-b border-hotpot-gold/20 bg-hotpot-dark/85 backdrop-blur-md shrink-0 items-center text-[11px] font-bold">
+            <a href="index.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">首页</a>
+            <a href="graph-explorer.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">图谱</a>
+            <a href="report.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">生成报告</a>
+            <span class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-hotpot-gold text-hotpot-dark">阅读</span>
+            <a href="profile.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">我的</a>
+        </div>
+
+        <aside class="hidden lg:flex w-56 shrink-0 flex-col border-r border-hotpot-gold/20 glass sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto no-scrollbar p-5 gap-4 text-sm" x-show="rep">
+            <p class="text-[10px] text-hotpot-gold uppercase tracking-widest font-bold">本页导航</p>
+            <nav class="flex flex-col gap-1 text-xs text-gray-400">
+                <a href="#sec-head" class="hover:text-hotpot-gold py-1 border-l-2 border-transparent hover:border-hotpot-gold pl-2">封面</a>
+                <a href="#sec-stats" class="hover:text-hotpot-gold py-1 border-l-2 border-transparent hover:border-hotpot-gold pl-2">数据摘要</a>
+                <a href="#sec-highlights" class="hover:text-hotpot-gold py-1 border-l-2 border-transparent hover:border-hotpot-gold pl-2">亮点</a>
+                <a href="#sec-recipes" class="hover:text-hotpot-gold py-1 border-l-2 border-transparent hover:border-hotpot-gold pl-2" x-show="rep.recipes && rep.recipes.length">配方</a>
+                <a href="#sec-export" class="hover:text-hotpot-gold py-1 border-l-2 border-transparent hover:border-hotpot-gold pl-2">导出</a>
+            </nav>
+            <div class="mt-auto pt-4 border-t border-white/10 text-[10px] text-gray-500 leading-relaxed">
+                分享链接仅本机有效；换浏览器需重新生成。
+            </div>
+        </aside>
+
+        <div class="flex-1 min-w-0 overflow-y-auto">
+            <main class="max-w-2xl mx-auto px-4 md:px-8 py-8 lg:py-10 pb-16 space-y-6" x-show="rep">
+                <header id="sec-head" class="text-center lg:text-left glass rounded-2xl p-8 border-hotpot-gold/30 scroll-mt-24">
+                    <h1 class="text-3xl font-bold text-hotpot-gold serif">火锅文化探索报告</h1>
+                    <p class="text-gray-400 text-sm mt-2" x-text="'生成时间 ' + new Date(rep.generatedAt).toLocaleString()"></p>
+                </header>
+                <section id="sec-stats" class="glass rounded-2xl p-6 space-y-2 text-sm scroll-mt-24">
+                    <h2 class="text-[10px] text-hotpot-gold uppercase tracking-widest font-bold mb-3">数据摘要</h2>
+                    <p>探索过的图谱节点数（去重）：<strong class="text-hotpot-gold" x-text="rep.uniqueGraphCount"></strong></p>
+                    <p>路径记录条数：<strong class="text-hotpot-gold" x-text="rep.pathCount"></strong></p>
+                    <p>问答场次 / 最高分：<strong class="text-hotpot-gold" x-text="rep.quizSessions"></strong> / <strong class="text-hotpot-gold" x-text="rep.quizBest"></strong></p>
+                </section>
+                <section id="sec-highlights" class="glass rounded-2xl p-6 scroll-mt-24">
+                    <h2 class="font-bold text-hotpot-gold mb-2 serif">亮点方向</h2>
+                    <ul class="list-disc list-inside text-sm text-gray-300 space-y-1">
+                        <template x-for="(h,i) in rep.highlights" :key="i">
+                            <li x-text="h"></li>
+                        </template>
+                    </ul>
+                </section>
+                <section id="sec-recipes" x-show="rep.recipes && rep.recipes.length" class="glass rounded-2xl p-6 scroll-mt-24">
+                    <h2 class="font-bold text-hotpot-gold mb-2 serif">保存的 DIY 配方摘要</h2>
+                    <template x-for="(r,i) in rep.recipes" :key="i">
+                        <p class="text-sm text-gray-300"><span x-text="r.name"></span> — <span x-text="r.ratio"></span></p>
+                    </template>
+                </section>
+                <div id="sec-export" class="scroll-mt-24">
+                    <button type="button" @click="downloadCard()" class="w-full py-3 bg-hotpot-red rounded-xl font-bold shadow-lg shadow-hotpot-red/20 hover:bg-red-700 transition-colors">下载分享卡片（PNG）</button>
+                </div>
+            </main>
+            <p x-show="!rep && loaded" class="max-w-md mx-auto px-4 py-16 lg:py-24 text-center text-gray-400 glass rounded-2xl my-8">未找到该报告 id</p>
+        </div>
+    </div>
+    <canvas width="900" height="500" class="hidden" x-ref="card"></canvas>
+
+    <script>
+        function rv() {
+            return {
+                rep: null,
+                loaded: false,
+                load() {
+                    const id = new URLSearchParams(location.search).get('id');
+                    this.rep = id ? hotpotPlaySpecStore.getReport(id) : null;
+                    this.loaded = true;
+                },
+                downloadCard() {
+                    const c = this.$refs.card;
+                    if (!c || !this.rep) return;
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#0f0f0f';
+                    ctx.fillRect(0, 0, 900, 500);
+                    ctx.fillStyle = '#d4a24d';
+                    ctx.font = 'bold 36px sans-serif';
+                    ctx.fillText('成都火锅文化 · 探索报告', 48, 80);
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '22px sans-serif';
+                    ctx.fillText('节点 ' + this.rep.uniqueGraphCount + ' · 路径 ' + this.rep.pathCount, 48, 140);
+                    ctx.fillText('问答最高 ' + this.rep.quizBest + ' 分', 48, 190);
+                    ctx.fillStyle = '#888';
+                    ctx.font = '16px sans-serif';
+                    ctx.fillText(new Date(this.rep.generatedAt).toLocaleString(), 48, 440);
+                    c.toBlob((blob) => {
+                        const a = document.createElement('a');
+                        a.href = URL.createObjectURL(blob);
+                        a.download = 'hotpot-report-card.png';
+                        a.click();
+                    });
+                }
+            };
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>成都火锅文化数字展示与体验平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="js/auth.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-light': '#F5F5F5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .glass { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); }
+        .bg-pattern { background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png'); }
+    </style>
+</head>
+<body class="bg-hotpot-light text-hotpot-dark overflow-x-hidden">
+
+    <!-- 顶部主导航 -->
+    <nav class="fixed w-full z-50 bg-hotpot-dark/90 text-white border-b border-hotpot-gold/30" x-data="{ 
+        isLoggedIn: hotpotAuth.isLoggedIn(),
+        user: hotpotAuth.getUser(),
+        logout() { hotpotAuth.logout() }
+    }">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <div class="w-10 h-10 bg-hotpot-red rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-fire text-white"></i>
+                </div>
+                <span class="serif text-xl font-bold tracking-wider">成都火锅文化</span>
+            </div>
+            
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="text-hotpot-gold border-b-2 border-hotpot-gold pb-1">首页</a>
+                <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                    <a href="#" class="hover:text-hotpot-gold flex items-center">
+                        百科 <i class="fa-solid fa-chevron-down ml-1 text-xs"></i>
+                    </a>
+                    <div x-show="open" class="absolute top-full left-0 w-48 bg-hotpot-dark border border-hotpot-gold/20 shadow-xl py-2">
+                        <a href="encyclopedia-list.html" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold">食材列表</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold">技艺传承</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold">老字号故事</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold">策展专题</a>
+                    </div>
+                </div>
+                <a href="timeline.html" class="hover:text-hotpot-gold">火锅史记</a>
+                <a href="traceability.html" class="hover:text-hotpot-gold">食材溯源</a>
+                <a href="graph-explorer.html" class="hover:text-hotpot-gold">图谱探索</a>
+                <div class="relative group" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+                    <a href="#" class="hover:text-hotpot-gold flex items-center">
+                        互动玩法 <i class="fa-solid fa-chevron-down ml-1 text-xs"></i>
+                    </a>
+                    <div x-show="open" class="absolute top-full left-0 w-52 bg-hotpot-dark border border-hotpot-gold/20 shadow-xl py-2">
+                        <a href="diy-base.html" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold">底料配方 DIY</a>
+                        <a href="cook-timer.html" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold">模拟涮煮助手</a>
+                        <a href="quiz.html" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold">火锅知识问答</a>
+                        <a href="report.html" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold">探索报告</a>
+                        <a href="profile.html" class="block px-4 py-2 hover:bg-hotpot-red/20 hover:text-hotpot-gold border-t border-white/10">个人中心</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-4">
+                <button class="hover:text-hotpot-gold"><i class="fa-solid fa-magnifying-glass"></i></button>
+                
+                <!-- 登录前 -->
+                <template x-if="!isLoggedIn">
+                    <div class="flex items-center space-x-2">
+                        <a href="login.html" class="text-xs font-bold hover:text-hotpot-gold">登录</a>
+                        <span class="text-gray-600">|</span>
+                        <a href="register.html" class="bg-hotpot-red px-4 py-1.5 rounded-full text-xs font-bold hover:bg-red-700 transition-all">注册</a>
+                    </div>
+                </template>
+
+                <!-- 登录后 -->
+                <template x-if="isLoggedIn">
+                    <div class="relative group" x-data="{ open: false }" @click.away="open = false">
+                        <button @click="open = !open" class="flex items-center space-x-2 focus:outline-none">
+                            <span class="text-xs font-bold text-hotpot-gold" x-text="user.nickname"></span>
+                            <div class="w-8 h-8 rounded-full bg-gray-600 overflow-hidden border border-hotpot-gold/50">
+                                <img :src="`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.username}`" alt="User">
+                            </div>
+                        </button>
+                        <div x-show="open" class="absolute top-full right-0 mt-2 w-48 bg-hotpot-dark border border-hotpot-gold/20 shadow-xl py-2 rounded-xl">
+                            <a href="profile.html" class="block px-4 py-2 text-sm hover:bg-hotpot-red/20 hover:text-hotpot-gold"><i class="fa-solid fa-user-gear mr-2"></i> 个人中心</a>
+                            <a href="#" class="block px-4 py-2 text-sm hover:bg-hotpot-red/20 hover:text-hotpot-gold"><i class="fa-solid fa-medal mr-2"></i> 我的勋章</a>
+                            <div class="border-t border-white/10 my-2"></div>
+                            <button @click="logout" class="w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-red-500/10"><i class="fa-solid fa-power-off mr-2"></i> 退出登录</button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页首屏 Banner -->
+    <header class="relative h-screen flex items-center justify-center overflow-hidden bg-hotpot-dark">
+        <div class="absolute inset-0 z-0 opacity-40">
+            <!-- 占位视频/背景图 -->
+            <img src="https://images.unsplash.com/photo-1555126634-323283e090fa?auto=format&fit=crop&q=80&w=1920" class="w-full h-full object-cover" alt="Hotpot Background">
+        </div>
+        <div class="absolute inset-0 bg-gradient-to-b from-hotpot-dark/60 via-transparent to-hotpot-dark"></div>
+        
+        <div class="relative z-10 text-center px-4 max-w-4xl">
+            <h1 class="serif text-5xl md:text-7xl text-white font-bold mb-6 tracking-widest leading-tight">
+                连接文化，深度探索<br>
+                <span class="text-hotpot-gold">成都火锅</span>
+            </h1>
+            <p class="text-gray-300 text-lg md:text-xl mb-10 leading-relaxed max-w-2xl mx-auto">
+                从清末码头的麻辣辛香，到今日全球共享的文化名片。透过数字化知识图谱，带你走进一锅红汤背后的历史与技艺。
+            </p>
+            <div class="flex flex-wrap justify-center gap-4">
+                <a href="#" class="bg-hotpot-red hover:bg-red-700 text-white px-8 py-3 rounded-full text-lg font-bold transition-all transform hover:scale-105 shadow-lg">
+                    开启探索旅程
+                </a>
+                <a href="timeline.html" class="border border-hotpot-gold text-hotpot-gold hover:bg-hotpot-gold hover:text-hotpot-dark px-8 py-3 rounded-full text-lg font-bold transition-all shadow-lg">
+                    查阅火锅史记
+                </a>
+            </div>
+        </div>
+
+        <!-- 滚动指示器 -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce text-hotpot-gold opacity-50">
+            <i class="fa-solid fa-chevron-down text-2xl"></i>
+        </div>
+    </header>
+
+    <!-- 精选专题 -->
+    <section class="py-20 bg-hotpot-light">
+        <div class="container mx-auto px-4">
+            <div class="flex items-end justify-between mb-12 border-l-4 border-hotpot-red pl-4">
+                <div>
+                    <h2 class="serif text-3xl font-bold">精选专题 / Curated Topics</h2>
+                    <p class="text-gray-500 mt-2">讲述火锅背后的故事线</p>
+                </div>
+                <a href="#" class="text-hotpot-red hover:underline font-bold">查看全部专题 <i class="fa-solid fa-arrow-right ml-1"></i></a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- 专题卡片 1 -->
+                <div class="group relative overflow-hidden rounded-xl shadow-xl bg-white transition-all hover:-translate-y-2">
+                    <div class="h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1547928576-a4a33237bec3?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Topic 1">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-hotpot-red text-xs font-bold tracking-widest uppercase">技艺传承</span>
+                        <h3 class="serif text-xl font-bold mt-2 mb-3">一锅红汤的诞生：从清末码头到今日成都</h3>
+                        <p class="text-gray-600 text-sm line-clamp-2">探索成都火锅底料的演变史，从最初的牛油红汤到现代多样化的调味艺术。</p>
+                        <div class="mt-6 flex items-center justify-between">
+                            <span class="text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i> 5 分钟阅读</span>
+                            <button class="text-hotpot-gold font-bold text-sm">开始阅读 <i class="fa-solid fa-play ml-1"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 专题卡片 2 -->
+                <div class="group relative overflow-hidden rounded-xl shadow-xl bg-white transition-all hover:-translate-y-2">
+                    <div class="h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1624300629298-e9de39c13be5?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Topic 2">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-hotpot-red text-xs font-bold tracking-widest uppercase">食材溯源</span>
+                        <h3 class="serif text-xl font-bold mt-2 mb-3">一桌成都火锅里的川西食材地图</h3>
+                        <p class="text-gray-600 text-sm line-clamp-2">从阿坝的牦牛到汉源的花椒，带你走遍川西，探寻火锅食材的灵魂产地。</p>
+                        <div class="mt-6 flex items-center justify-between">
+                            <span class="text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i> 8 分钟阅读</span>
+                            <button class="text-hotpot-gold font-bold text-sm">开始阅读 <i class="fa-solid fa-play ml-1"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 专题卡片 3 -->
+                <div class="group relative overflow-hidden rounded-xl shadow-xl bg-white transition-all hover:-translate-y-2">
+                    <div class="h-64 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="Topic 3">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-hotpot-red text-xs font-bold tracking-widest uppercase">品牌故事</span>
+                        <h3 class="serif text-xl font-bold mt-2 mb-3">成都老字号：见证火锅文化的繁荣</h3>
+                        <p class="text-gray-600 text-sm line-clamp-2">走访皇城老妈、狮子楼等百年品牌，听掌舵人讲述那些年的火锅江湖。</p>
+                        <div class="mt-6 flex items-center justify-between">
+                            <span class="text-xs text-gray-400"><i class="fa-regular fa-clock mr-1"></i> 6 分钟阅读</span>
+                            <button class="text-hotpot-gold font-bold text-sm">开始阅读 <i class="fa-solid fa-play ml-1"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 热门实体 -->
+    <section class="py-20 bg-hotpot-dark text-white bg-pattern">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="serif text-4xl font-bold text-hotpot-gold">热门文化实体 / Popular Entities</h2>
+                <div class="w-24 h-1 bg-hotpot-red mx-auto mt-4"></div>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                <!-- 实体卡片: 毛肚 -->
+                <a href="entity-detail.html" class="group block text-center">
+                    <div class="relative w-full aspect-square rounded-full overflow-hidden border-4 border-hotpot-gold/20 p-2 group-hover:border-hotpot-red transition-all duration-300">
+                        <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover rounded-full" alt="毛肚">
+                        <div class="absolute inset-0 bg-hotpot-red/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-white font-bold">查看详情</span>
+                        </div>
+                    </div>
+                    <h4 class="serif mt-4 text-xl font-bold group-hover:text-hotpot-gold transition-colors">毛肚</h4>
+                    <p class="text-gray-400 text-sm">核心食材 / 必点菜</p>
+                </a>
+
+                <!-- 实体卡片: 七上八下 -->
+                <a href="#" class="group block text-center">
+                    <div class="relative w-full aspect-square rounded-full overflow-hidden border-4 border-hotpot-gold/20 p-2 group-hover:border-hotpot-red transition-all duration-300">
+                        <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover rounded-full" alt="技艺">
+                        <div class="absolute inset-0 bg-hotpot-red/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="text-white font-bold">查看详情</span>
+                        </div>
+                    </div>
+                    <h4 class="serif mt-4 text-xl font-bold group-hover:text-hotpot-gold transition-colors">七上八下</h4>
+                    <p class="text-gray-400 text-sm">非遗技艺 / 涮烫法</p>
+                </a>
+
+                <!-- 其他占位... -->
+                <a href="#" class="group block text-center">
+                    <div class="relative w-full aspect-square rounded-full overflow-hidden border-4 border-hotpot-gold/20 p-2 group-hover:border-hotpot-red transition-all duration-300">
+                        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover rounded-full" alt="店铺">
+                    </div>
+                    <h4 class="serif mt-4 text-xl font-bold">皇城老妈</h4>
+                    <p class="text-gray-400 text-sm">老字号 / 成都地标</p>
+                </a>
+                
+                <a href="#" class="group block text-center">
+                    <div class="relative w-full aspect-square rounded-full overflow-hidden border-4 border-hotpot-gold/20 p-2 group-hover:border-hotpot-red transition-all duration-300">
+                        <img src="https://images.unsplash.com/photo-1582819509237-45b754223abd?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover rounded-full" alt="地点">
+                    </div>
+                    <h4 class="serif mt-4 text-xl font-bold">九眼桥</h4>
+                    <p class="text-gray-400 text-sm">文化地标 / 起源地</p>
+                </a>
+
+                <a href="#" class="group block text-center">
+                    <div class="relative w-full aspect-square rounded-full overflow-hidden border-4 border-hotpot-gold/20 p-2 group-hover:border-hotpot-red transition-all duration-300">
+                        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover rounded-full" alt="底料">
+                    </div>
+                    <h4 class="serif mt-4 text-xl font-bold">汉源花椒</h4>
+                    <p class="text-gray-400 text-sm">核心调料 / 产地溯源</p>
+                </a>
+            </div>
+            
+            <div class="mt-16 text-center">
+                <a href="encyclopedia-list.html" class="bg-hotpot-gold hover:bg-yellow-600 text-hotpot-dark px-10 py-3 rounded-full font-bold transition-all shadow-xl">
+                    浏览完整百科
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-black text-gray-500 py-12 border-t border-hotpot-gold/20">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-2 text-white mb-6">
+                        <div class="w-8 h-8 bg-hotpot-red rounded-full flex items-center justify-center">
+                            <i class="fa-solid fa-fire text-white text-xs"></i>
+                        </div>
+                        <span class="serif text-lg font-bold tracking-wider">成都火锅文化数字展示与体验平台</span>
+                    </div>
+                    <p class="text-sm leading-relaxed mb-6">
+                        本项目致力于通过数字化手段保护与传播成都火锅文化，结合知识图谱、GIS地图与沉浸式交互，为全球用户提供一个深度探索火锅文化的窗口。
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:text-hotpot-gold transition-colors"><i class="fa-brands fa-weixin"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:text-hotpot-gold transition-colors"><i class="fa-brands fa-weibo"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-gray-800 flex items-center justify-center hover:text-hotpot-gold transition-colors"><i class="fa-brands fa-douyin"></i></a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6">快速链接</h4>
+                    <ul class="space-y-4 text-sm">
+                        <li><a href="#" class="hover:text-hotpot-gold">关于项目</a></li>
+                        <li><a href="#" class="hover:text-hotpot-gold">文化百科</a></li>
+                        <li><a href="#" class="hover:text-hotpot-gold">知识图谱</a></li>
+                        <li><a href="#" class="hover:text-hotpot-gold">加入我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-6">联系我们</h4>
+                    <ul class="space-y-4 text-sm">
+                        <li><i class="fa-solid fa-location-dot mr-2"></i> 中国 · 成都市锦江区</li>
+                        <li><i class="fa-solid fa-envelope mr-2"></i> contact@hotpot-culture.com</li>
+                        <li><i class="fa-solid fa-phone mr-2"></i> +86 028-8888-8888</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center text-xs">
+                <p>&copy; 2026 成都火锅文化数字展示与体验平台. All Rights Reserved. 蜀ICP备12345678号</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

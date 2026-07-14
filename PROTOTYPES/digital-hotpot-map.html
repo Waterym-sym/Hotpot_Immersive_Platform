@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字化火锅地图 - 成都火锅文化数字展示与体验平台</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --color-primary: #C9362C;
+            --color-primary-hover: #E94B3C;
+            --color-bg-page: #120908;
+            --color-bg-panel: rgba(43, 20, 17, 0.96);
+            --color-bg-card: #2A1512;
+            --color-bg-card-light: #3A1D18;
+            --color-text-main: #F8E8D0;
+            --color-text-sub: #B8A79F;
+            --color-warning: #F6B94A;
+            --color-success: #6FBF73;
+            --color-blue: #3A8DFF;
+            --color-purple: #8E44AD;
+            --radius-xs: 4px;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --shadow-panel: 0 8px 24px rgba(0, 0, 0, 0.35);
+            --shadow-card: 0 6px 18px rgba(0, 0, 0, 0.28);
+            --shadow-marker: 0 4px 10px rgba(0, 0, 0, 0.35);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            overflow: hidden;
+            background: var(--color-bg-page);
+            color: var(--color-text-main);
+            font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+        }
+
+        button, input { font: inherit; }
+        button { cursor: pointer; }
+
+        .app-shell {
+            height: 100vh;
+            display: grid;
+            grid-template-rows: 68px 1fr 88px;
+            background:
+                radial-gradient(circle at 12% 8%, rgba(201, 54, 44, 0.14), transparent 32%),
+                linear-gradient(180deg, #180c0a 0%, #120908 100%);
+        }
+
+        .map-header {
+            display: grid;
+            grid-template-columns: 330px minmax(340px, 560px) 1fr;
+            align-items: center;
+            gap: 24px;
+            height: 68px;
+            padding: 0 22px;
+            background: rgba(22, 9, 7, 0.98);
+            border-bottom: 1px solid rgba(246, 185, 74, 0.22);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            z-index: 20;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at 50% 32%, #F6B94A 0 12%, #C9362C 13% 56%, #3A1713 57%);
+            box-shadow: 0 0 0 2px rgba(248, 232, 208, 0.08), 0 8px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        .brand-mark i { color: #fff; font-size: 20px; }
+
+        .brand-title {
+            font-size: 24px;
+            font-weight: 800;
+            white-space: nowrap;
+            letter-spacing: 0;
+        }
+
+        .module-badge {
+            flex: 0 0 auto;
+            padding: 6px 12px;
+            border-radius: 16px;
+            background: var(--color-primary);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .search-wrap {
+            display: grid;
+            grid-template-columns: 1fr 74px;
+            height: 44px;
+            border: 1px solid rgba(248, 232, 208, 0.16);
+            border-radius: 12px;
+            background: rgba(31, 16, 13, 0.96);
+            overflow: hidden;
+        }
+
+        .search-wrap:focus-within { border-color: var(--color-primary-hover); }
+
+        .search-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 14px;
+            color: var(--color-text-sub);
+        }
+
+        .search-field input {
+            width: 100%;
+            border: 0;
+            outline: 0;
+            color: var(--color-text-main);
+            background: transparent;
+            font-size: 14px;
+        }
+
+        .search-field input::placeholder { color: #9c8980; }
+
+        .search-button {
+            border: 0;
+            color: #fff;
+            background: rgba(201, 54, 44, 0.72);
+            font-weight: 700;
+        }
+
+        .top-actions {
+            justify-self: end;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            white-space: nowrap;
+        }
+
+        .top-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 0;
+            padding: 8px 0;
+            background: transparent;
+            color: var(--color-text-main);
+            font-size: 14px;
+        }
+
+        .top-action i { font-size: 19px; }
+        .top-action:hover { color: var(--color-warning); }
+
+        .workbench {
+            min-height: 0;
+            display: grid;
+            grid-template-columns: 240px minmax(560px, 1fr);
+        }
+
+        .filter-panel {
+            min-height: 0;
+            background: var(--color-bg-panel);
+            border-color: rgba(255, 255, 255, 0.08);
+            box-shadow: var(--shadow-panel);
+            z-index: 8;
+        }
+
+        .filter-panel {
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px;
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            padding: 4px;
+            margin-bottom: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 10px;
+            background: rgba(31, 16, 13, 0.9);
+        }
+
+        .tab {
+            height: 36px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--color-text-sub);
+            font-weight: 700;
+        }
+
+        .tab.active { background: var(--color-primary); color: #fff; }
+
+        .filter-scroll {
+            flex: 1;
+            min-height: 0;
+            overflow: auto;
+            padding-right: 2px;
+        }
+
+        .filter-group {
+            padding: 14px 4px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .group-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .all-chip {
+            border: 0;
+            border-radius: 999px;
+            padding: 5px 10px;
+            background: rgba(201, 54, 44, 0.28);
+            color: #FFD8C2;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .check-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px 8px;
+        }
+
+        .check-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            color: #D9C6BC;
+            font-size: 13px;
+        }
+
+        .check-item input {
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            border: 1px solid #7A625C;
+            background: transparent;
+            flex: 0 0 auto;
+        }
+
+        .check-item input:checked {
+            border-color: var(--color-primary);
+            background: var(--color-primary);
+            box-shadow: inset 0 0 0 2px #fff;
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .pill {
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 7px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: #D9C6BC;
+            font-size: 13px;
+        }
+
+        .pill.active, .pill:hover {
+            color: #fff;
+            border-color: var(--color-primary);
+            background: rgba(201, 54, 44, 0.36);
+        }
+
+        .filter-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 12px 4px 4px;
+        }
+
+        .btn {
+            min-height: 38px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--color-text-main);
+            font-size: 14px;
+            font-weight: 700;
+            transition: transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
+        }
+
+        .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .btn:active { transform: scale(0.98); }
+        .btn.primary { border: 0; background: var(--color-primary); color: #fff; }
+        .btn.primary:hover { background: var(--color-primary-hover); }
+
+        .map-stage {
+            position: relative;
+            min-width: 0;
+            min-height: 0;
+            overflow: hidden;
+            background: #eadfcd;
+        }
+
+        .culture-map {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(25deg, transparent 0 32%, rgba(58, 141, 255, 0.22) 33% 35%, transparent 36%),
+                linear-gradient(108deg, transparent 0 47%, rgba(58, 141, 255, 0.2) 48% 50%, transparent 51%),
+                repeating-linear-gradient(18deg, rgba(167, 137, 76, 0.2) 0 2px, transparent 2px 76px),
+                repeating-linear-gradient(105deg, rgba(190, 158, 96, 0.18) 0 2px, transparent 2px 92px),
+                radial-gradient(circle at 23% 67%, rgba(111, 191, 115, 0.36) 0 5%, transparent 6%),
+                radial-gradient(circle at 76% 35%, rgba(111, 191, 115, 0.32) 0 6%, transparent 7%),
+                #f2eadb;
+        }
+
+        .amap-container {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: #f2eadb;
+        }
+
+        .amap-loaded .culture-fallback {
+            display: none;
+        }
+
+        .culture-map::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(58, 23, 19, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(58, 23, 19, 0.08) 1px, transparent 1px);
+            background-size: 80px 80px;
+            opacity: 0.45;
+            pointer-events: none;
+        }
+
+        .district-label {
+            position: absolute;
+            color: rgba(58, 23, 19, 0.5);
+            font-size: 13px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+
+        .legend-bar {
+            position: absolute;
+            top: 16px;
+            left: 24px;
+            right: 24px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding: 12px 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.88);
+            color: #3A1713;
+            box-shadow: 0 12px 26px rgba(58, 23, 19, 0.16);
+            overflow-x: auto;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex: 0 0 auto;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .legend-icon, .map-marker {
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #fff;
+            box-shadow: var(--shadow-marker);
+        }
+
+        .legend-icon { width: 32px; height: 32px; }
+
+        .map-marker {
+            position: absolute;
+            z-index: 6;
+            width: 36px;
+            height: 36px;
+            border: 2px solid #fff;
+            transform: translate(-50%, -50%);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+        }
+
+        .map-marker:hover { transform: translate(-50%, -50%) scale(1.1); }
+
+        .map-marker.active {
+            box-shadow: 0 0 0 8px rgba(233, 75, 60, 0.24), var(--shadow-marker);
+            z-index: 6;
+        }
+
+        .map-marker.hidden { opacity: 0; pointer-events: none; }
+
+        .marker-label {
+            position: absolute;
+            left: 28px;
+            top: 3px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: #3A1713;
+            background: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+        }
+
+        .route-line {
+            position: absolute;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .route-line polyline {
+            fill: none;
+            stroke: var(--color-primary);
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-dasharray: 9 8;
+            filter: drop-shadow(0 3px 5px rgba(58, 23, 19, 0.25));
+        }
+
+        .map-tools {
+            position: absolute;
+            right: 14px;
+            bottom: 86px;
+            z-index: 6;
+            display: grid;
+            gap: 8px;
+        }
+
+        .tool-btn {
+            width: 36px;
+            height: 36px;
+            border: 0;
+            border-radius: var(--radius-xs);
+            display: grid;
+            place-items: center;
+            background: #fff;
+            color: #333;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+        }
+
+        .tool-btn:hover { color: var(--color-primary); background: var(--color-text-main); }
+
+        .scale {
+            position: absolute;
+            right: 14px;
+            bottom: 24px;
+            z-index: 5;
+            width: 76px;
+            padding: 7px 0 3px;
+            border-bottom: 3px solid #222;
+            background: rgba(255, 255, 255, 0.86);
+            color: #222;
+            border-radius: 4px 4px 0 0;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .floating-map-buttons {
+            position: absolute;
+            left: 16px;
+            bottom: 18px;
+            z-index: 6;
+            display: grid;
+            gap: 8px;
+        }
+
+        .map-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 0;
+            min-height: 36px;
+            padding: 0 14px;
+            border-radius: 8px;
+            background: rgba(31, 16, 13, 0.86);
+            color: var(--color-text-main);
+            box-shadow: var(--shadow-card);
+        }
+
+        .route-dock {
+            position: absolute;
+            left: 16px;
+            right: 408px;
+            bottom: 16px;
+            z-index: 5;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(190px, 1fr));
+            gap: 12px;
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(31, 16, 13, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-panel);
+        }
+
+        .route-card {
+            min-width: 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(43, 20, 17, 0.96);
+            overflow: hidden;
+            color: var(--color-text-main);
+            transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+        }
+
+        .route-card:hover, .route-card.active {
+            transform: translateY(-1px);
+            border-color: var(--color-primary);
+            background: rgba(201, 54, 44, 0.16);
+        }
+
+        .route-card img {
+            width: 100%;
+            height: 54px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .route-body { padding: 9px 10px 10px; }
+        .route-title { font-size: 14px; font-weight: 800; margin-bottom: 5px; }
+        .route-meta { color: var(--color-text-sub); font-size: 12px; line-height: 1.6; }
+
+        .detail-popup {
+            position: absolute;
+            top: 48px;
+            right: 28px;
+            z-index: 9;
+            width: 360px;
+            max-height: calc(100% - 116px);
+            overflow: auto;
+            pointer-events: auto;
+        }
+
+        .detail-popup.is-hidden {
+            display: none;
+        }
+
+        .info-card {
+            width: 100%;
+            border-radius: 20px;
+            padding: 18px;
+            background: linear-gradient(180deg, #3A1713, #24100E);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .place-title {
+            margin: 0 0 6px;
+            color: var(--color-text-main);
+            font-size: 22px;
+            line-height: 1.25;
+            font-weight: 800;
+        }
+
+        .type-tag, .food-tag {
+            display: inline-flex;
+            align-items: center;
+            min-height: 22px;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: rgba(201, 54, 44, 0.88);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .title-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .close-btn {
+            border: 0;
+            background: transparent;
+            color: var(--color-text-sub);
+            font-size: 20px;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 8px 0 12px;
+            font-size: 14px;
+        }
+
+        .stars { color: var(--color-warning); letter-spacing: 1px; }
+
+        .photo-grid {
+            display: grid;
+            grid-template-columns: 1fr 82px;
+            gap: 8px;
+            height: 160px;
+            margin: 14px 0;
+        }
+
+        .photo-grid img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .photo-stack {
+            display: grid;
+            gap: 8px;
+        }
+
+        .info-list {
+            display: grid;
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 18px 1fr;
+            gap: 8px;
+            align-items: start;
+            color: #D9C6BC;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .info-row i { color: var(--color-text-sub); margin-top: 3px; }
+
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .food-tag {
+            border-radius: 6px;
+            background: rgba(201, 54, 44, 0.28);
+            color: #FFD8C2;
+        }
+
+        .section-label {
+            margin: 16px 0 10px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .dish-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .dish-card {
+            min-width: 0;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            text-align: center;
+            color: #F8E8D0;
+            font-size: 12px;
+        }
+
+        .dish-card img {
+            width: 100%;
+            height: 56px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .dish-card span {
+            display: block;
+            padding: 6px 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .story-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 16px 0 8px;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .story {
+            color: #D9C6BC;
+            font-size: 13px;
+            line-height: 1.7;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .wide { grid-column: span 1; }
+
+        .btn.orange {
+            border: 0;
+            color: #fff;
+            background: #D96515;
+        }
+
+        .btn.ghost {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .map-result-list {
+            display: none;
+        }
+
+        .map-status {
+            position: absolute;
+            left: 24px;
+            top: 86px;
+            z-index: 7;
+            max-width: 420px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(31, 16, 13, 0.82);
+            color: #F8E8D0;
+            font-size: 12px;
+            line-height: 1.5;
+            box-shadow: var(--shadow-card);
+        }
+
+        .map-status:empty {
+            display: none;
+        }
+
+        .amap-custom-marker {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            color: #fff;
+            border: 2px solid #fff;
+            box-shadow: var(--shadow-marker);
+            transform: translate(-50%, -50%);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+        }
+
+        .amap-custom-marker:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .amap-custom-marker.active {
+            box-shadow: 0 0 0 8px rgba(233, 75, 60, 0.24), var(--shadow-marker);
+        }
+
+        .amap-marker-label {
+            position: absolute;
+            left: 28px;
+            top: 3px;
+            padding: 6px 10px;
+            border-radius: 6px;
+            color: #3A1713;
+            background: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+        }
+
+        .result-list {
+            margin-top: 14px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .result-item {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            color: #D9C6BC;
+            text-align: left;
+        }
+
+        .result-item.active {
+            border-color: var(--color-primary);
+            background: rgba(201, 54, 44, 0.16);
+        }
+
+        .result-name {
+            color: var(--color-text-main);
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .result-meta {
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .layer-dock {
+            display: grid;
+            grid-template-columns: 150px repeat(6, minmax(145px, 1fr));
+            gap: 12px;
+            align-items: stretch;
+            padding: 10px 12px;
+            background: rgba(22, 9, 7, 0.98);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .layer-title {
+            display: flex;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .layer-card {
+            display: grid;
+            grid-template-columns: 54px 1fr 40px;
+            gap: 10px;
+            align-items: center;
+            min-width: 0;
+            padding: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .layer-card.active {
+            border-color: rgba(201, 54, 44, 0.8);
+            background: rgba(201, 54, 44, 0.16);
+        }
+
+        .layer-card img {
+            width: 54px;
+            height: 54px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .layer-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 800;
+            font-size: 14px;
+        }
+
+        .switch {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            border: 0;
+            border-radius: 10px;
+            background: #6B5D58;
+        }
+
+        .switch::after {
+            content: "";
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            transition: left 0.16s ease;
+        }
+
+        .switch.on { background: var(--color-success); }
+        .switch.on::after { left: 21px; }
+
+        .empty-state {
+            padding: 20px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--color-text-sub);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        @media (max-width: 1280px) {
+            .map-header { grid-template-columns: 290px minmax(280px, 1fr); }
+            .top-actions { display: none; }
+            .workbench { grid-template-columns: 220px 1fr; }
+            .detail-popup { right: 18px; width: 340px; }
+            .route-dock { right: 376px; }
+            .route-dock { grid-template-columns: repeat(2, minmax(190px, 1fr)); }
+            .layer-dock { grid-template-columns: repeat(3, minmax(160px, 1fr)); }
+            .layer-title { display: none; }
+        }
+
+        @media (max-width: 900px) {
+            body { overflow: auto; }
+            .app-shell { height: auto; min-height: 100vh; grid-template-rows: auto auto auto; }
+            .map-header {
+                grid-template-columns: 1fr;
+                height: auto;
+                padding: 12px;
+                gap: 12px;
+            }
+            .brand-title { font-size: 20px; }
+            .workbench { grid-template-columns: 1fr; }
+            .filter-panel { border: 0; }
+            .filter-panel { max-height: none; }
+            .map-stage { min-height: 620px; }
+            .detail-popup {
+                top: auto;
+                left: 12px;
+                right: 12px;
+                bottom: 132px;
+                width: auto;
+                max-height: 62vh;
+            }
+            .route-dock {
+                right: 12px;
+                left: 12px;
+                grid-template-columns: repeat(2, minmax(170px, 1fr));
+            }
+            .layer-dock { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <header class="map-header">
+        <div class="brand">
+            <a class="brand-mark" href="index.html" aria-label="返回首页"><i class="fa-solid fa-bowl-food"></i></a>
+            <div class="brand-title">成都火锅文化数字地图</div>
+            <span class="module-badge">数字化火锅地图</span>
+        </div>
+
+        <label class="search-wrap" aria-label="地图搜索">
+            <span class="search-field">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="searchInput" type="search" placeholder="搜索店名、地标、区域、特色(如：毛肚、老字号)">
+            </span>
+            <button id="searchButton" class="search-button" type="button">搜索</button>
+        </label>
+
+        <div class="top-actions">
+            <button class="top-action" type="button"><i class="fa-solid fa-layer-group"></i><span>图层</span></button>
+            <button class="top-action" type="button"><i class="fa-regular fa-paper-plane"></i><span>路线</span></button>
+            <button class="top-action" type="button"><i class="fa-regular fa-star"></i><span>我的收藏</span></button>
+            <button class="top-action" type="button"><i class="fa-regular fa-user"></i><span>登录/注册</span></button>
+        </div>
+    </header>
+
+    <main class="workbench">
+        <aside class="filter-panel" aria-label="筛选面板">
+            <div class="tabs">
+                <button class="tab active" data-tab="store" type="button">店铺</button>
+                <button class="tab" data-tab="landmark" type="button">文化地标</button>
+            </div>
+
+            <div class="filter-scroll">
+                <section class="filter-group">
+                    <div class="group-title">区域筛选 <button class="all-chip" data-clear="district" type="button">全部</button></div>
+                    <div class="check-grid" data-filter="district">
+                        <label class="check-item"><input type="checkbox" value="锦江区">锦江区</label>
+                        <label class="check-item"><input type="checkbox" value="青羊区">青羊区</label>
+                        <label class="check-item"><input type="checkbox" value="金牛区">金牛区</label>
+                        <label class="check-item"><input type="checkbox" value="武侯区">武侯区</label>
+                        <label class="check-item"><input type="checkbox" value="成华区">成华区</label>
+                        <label class="check-item"><input type="checkbox" value="高新区">高新区</label>
+                        <label class="check-item"><input type="checkbox" value="郫都区">郫都区</label>
+                        <label class="check-item"><input type="checkbox" value="其他区县">其他区县</label>
+                    </div>
+                </section>
+
+                <section class="filter-group">
+                    <div class="group-title">火锅特色 <button class="all-chip" data-clear="feature" type="button">全部</button></div>
+                    <div class="check-grid" data-filter="feature">
+                        <label class="check-item"><input type="checkbox" value="麻辣牛油">麻辣牛油</label>
+                        <label class="check-item"><input type="checkbox" value="清油火锅">清油火锅</label>
+                        <label class="check-item"><input type="checkbox" value="鸳鸯锅">鸳鸯锅</label>
+                        <label class="check-item"><input type="checkbox" value="菌汤锅">菌汤锅</label>
+                        <label class="check-item"><input type="checkbox" value="特色火锅">特色火锅</label>
+                    </div>
+                </section>
+
+                <section class="filter-group">
+                    <div class="group-title">店铺类型 <button class="all-chip" data-clear="type" type="button">全部</button></div>
+                    <div class="check-grid" data-filter="type">
+                        <label class="check-item"><input type="checkbox" value="老字号">老字号</label>
+                        <label class="check-item"><input type="checkbox" value="特色店">特色店</label>
+                        <label class="check-item"><input type="checkbox" value="网红店">网红店</label>
+                        <label class="check-item"><input type="checkbox" value="非遗相关店">非遗相关店</label>
+                        <label class="check-item"><input type="checkbox" value="文化地标">文化地标</label>
+                    </div>
+                </section>
+
+                <section class="filter-group">
+                    <div class="group-title">评分 <button class="all-chip" data-clear="score" type="button">全部</button></div>
+                    <div class="pill-row" data-filter="score">
+                        <button class="pill" data-value="4.5" type="button">4.5分以上</button>
+                        <button class="pill" data-value="4.0" type="button">4.0分以上</button>
+                        <button class="pill" data-value="3.5" type="button">3.5分以上</button>
+                    </div>
+                </section>
+
+                <section class="filter-group">
+                    <div class="group-title">人均消费 <button class="all-chip" data-clear="price" type="button">全部</button></div>
+                    <div class="pill-row" data-filter="price">
+                        <button class="pill" data-value="0-50" type="button">50元以下</button>
+                        <button class="pill" data-value="50-100" type="button">50-100元</button>
+                        <button class="pill" data-value="100-999" type="button">100元以上</button>
+                    </div>
+                </section>
+
+                <section class="filter-group">
+                    <div class="group-title">文化标签 <button class="all-chip" data-clear="tag" type="button">全部</button></div>
+                    <div class="check-grid" data-filter="tag">
+                        <label class="check-item"><input type="checkbox" value="码头文化">码头文化</label>
+                        <label class="check-item"><input type="checkbox" value="市井文化">市井文化</label>
+                        <label class="check-item"><input type="checkbox" value="非遗技艺">非遗技艺</label>
+                        <label class="check-item"><input type="checkbox" value="老字号故事">老字号故事</label>
+                        <label class="check-item"><input type="checkbox" value="食材来源">食材来源</label>
+                        <label class="check-item"><input type="checkbox" value="香油蒜泥">香油蒜泥</label>
+                    </div>
+                </section>
+            </div>
+
+            <div class="filter-actions">
+                <button id="resetFilters" class="btn" type="button">重置</button>
+                <button id="applyFilters" class="btn primary" type="button">筛选</button>
+            </div>
+        </aside>
+
+        <section class="map-stage" aria-label="地图展示区">
+            <div class="culture-map" id="cultureMap">
+                <div id="amapContainer" class="amap-container"></div>
+                <div class="culture-fallback">
+                    <span class="district-label" style="left: 18%; top: 24%;">青羊区</span>
+                    <span class="district-label" style="left: 43%; top: 32%;">锦江区</span>
+                    <span class="district-label" style="left: 62%; top: 56%;">成华区</span>
+                    <span class="district-label" style="left: 30%; top: 64%;">武侯区</span>
+                    <svg class="route-line" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <polyline id="routePolyline" points="22,22 36,43 49,55 64,48 76,63"></polyline>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="legend-bar" id="legendBar"></div>
+            <div class="map-status" id="mapStatus"></div>
+            <div id="markerLayer"></div>
+
+            <div class="floating-map-buttons">
+                <button class="map-chip" type="button"><i class="fa-solid fa-location-crosshairs"></i> 定位</button>
+                <button class="map-chip" type="button"><i class="fa-solid fa-expand"></i> 全屏</button>
+            </div>
+
+            <div class="map-tools" aria-label="地图工具按钮">
+                <button class="tool-btn" type="button" aria-label="放大"><i class="fa-solid fa-plus"></i></button>
+                <button class="tool-btn" type="button" aria-label="缩小"><i class="fa-solid fa-minus"></i></button>
+                <button class="tool-btn" type="button" aria-label="重置视角"><i class="fa-solid fa-rotate"></i></button>
+                <button class="tool-btn" type="button" aria-label="比例尺"><i class="fa-solid fa-ruler-horizontal"></i></button>
+                <button class="tool-btn" type="button" aria-label="导航"><i class="fa-solid fa-crosshairs"></i></button>
+            </div>
+            <div class="scale">2km</div>
+
+            <div class="route-dock" id="routeDock"></div>
+            <div class="detail-popup" id="detailPopup">
+                <div id="infoCard"></div>
+            </div>
+            <div class="map-result-list" id="resultList"></div>
+        </section>
+    </main>
+
+    <footer class="layer-dock" id="layerDock">
+        <div class="layer-title">文化专题图层</div>
+    </footer>
+</div>
+
+<script>
+    const image = (id) => `https://images.unsplash.com/${id}?auto=format&fit=crop&q=80&w=800`;
+
+    const markerTypes = {
+        "老字号": { color: "#D93025", icon: "fa-store", label: "老字号火锅" },
+        "特色店": { color: "#F57C00", icon: "fa-bowl-food", label: "特色火锅店" },
+        "网红店": { color: "#F57C00", icon: "fa-fire-flame-curved", label: "网红火锅店" },
+        "文化地标": { color: "#3A8DFF", icon: "fa-landmark", label: "文化地标" },
+        "非遗相关店": { color: "#6FBF73", icon: "fa-seedling", label: "非遗技艺点" },
+        "食材来源": { color: "#38A169", icon: "fa-wheat-awn", label: "食材来源地" },
+        "传统油坊": { color: "#8E44AD", icon: "fa-oil-can", label: "传统油坊" }
+    };
+
+    const points = [
+        {
+            id: 1, name: "蜀九香火锅", type: "老字号", district: "武侯区", address: "成都市武侯区科华北路69号",
+            x: 45, y: 42, lng: 104.0742, lat: 30.6329, geoSource: "真实经纬度定位", score: 4.8, reviews: 3528, price: 78, distance: "2.3km", time: "10:00-凌晨02:00",
+            feature: ["麻辣牛油"], tags: ["老字号", "牛油火锅", "麻辣", "市井文化", "老字号故事"],
+            specialty: ["毛肚", "鸭肠", "黄喉", "鲜鸭血"], encyclopedia: "entity-detail.html?id=shujixiang",
+            story: "蜀九香始于1993年，传承川味火锅传统炒制工艺，以牛油锅底、鲜切毛肚和成都本地市井服务见长。",
+            images: [image("photo-1555126634-323283e090fa"), image("photo-1625944525533-473f1a3d54e7"), image("photo-1582878826629-29b7ad1cdc43")]
+        },
+        {
+            id: 2, name: "皇城老妈火锅", type: "老字号", district: "青羊区", address: "成都市青羊区琴台路皇城老妈火锅",
+            x: 54, y: 33, lng: 104.0529, lat: 30.6677, geoSource: "真实经纬度定位", score: 4.7, reviews: 2860, price: 116, distance: "3.1km", time: "11:00-22:30",
+            feature: ["麻辣牛油", "鸳鸯锅"], tags: ["老字号", "品牌故事", "宴席火锅", "老字号故事"],
+            specialty: ["极品毛肚", "鹅肠", "雪花牛肉", "酥肉"], encyclopedia: "entity-detail.html?id=huangchenglaoma",
+            story: "皇城老妈以传统川派火锅和成都宴席文化闻名，是展示火锅品牌发展与城市餐饮记忆的重要点位。",
+            images: [image("photo-1544025162-d76694265947"), image("photo-1547592180-85f173990554"), image("photo-1604909052743-94e838986d24")]
+        },
+        {
+            id: 3, name: "小龙坎老火锅", type: "网红店", district: "青羊区", address: "成都市青羊区长顺上街宽窄巷子附近小龙坎老火锅",
+            x: 32, y: 30, lng: 104.0569, lat: 30.6748, geoSource: "真实经纬度定位", score: 4.5, reviews: 6210, price: 92, distance: "1.8km", time: "10:30-23:30",
+            feature: ["麻辣牛油"], tags: ["网红店", "麻辣", "市井文化"],
+            specialty: ["红糖糍粑", "鸭血", "毛肚", "千层肚"], encyclopedia: "entity-detail.html?id=xiaolongkan",
+            story: "小龙坎以复古市井场景和重口味牛油锅底形成高辨识度体验，适合游客快速感受成都火锅氛围。",
+            images: [image("photo-1563245372-f21724e3856d"), image("photo-1555939594-58d7cb561ad1"), image("photo-1600891964599-f61ba0e24092")]
+        },
+        {
+            id: 4, name: "大龙燚火锅", type: "特色店", district: "锦江区", address: "成都市锦江区东大街大龙燚火锅",
+            x: 62, y: 57, lng: 104.0868, lat: 30.6504, geoSource: "真实经纬度定位", score: 4.6, reviews: 4302, price: 88, distance: "4.6km", time: "10:00-01:00",
+            feature: ["麻辣牛油"], tags: ["特色店", "牛油火锅", "麻辣"],
+            specialty: ["麻辣牛肉", "鸭肠", "黄喉", "豆皮"], encyclopedia: "entity-detail.html?id=dalongyi",
+            story: "大龙燚以成都重麻重辣风格和年轻化传播见长，体现现代火锅品牌的扩张路径。",
+            images: [image("photo-1626082927389-6cd097cdc6ec"), image("photo-1565299624946-b28f40a0ae38"), image("photo-1571091718767-18b5b1457add")]
+        },
+        {
+            id: 5, name: "宽窄巷子文化街区", type: "文化地标", district: "青羊区", address: "成都市青羊区长顺上街127号宽窄巷子",
+            x: 39, y: 28, lng: 104.0556, lat: 30.6732, geoSource: "真实经纬度定位", score: 4.6, reviews: 12800, price: 0, distance: "1.2km", time: "全天开放",
+            feature: [], tags: ["文化地标", "老字号故事", "市井文化"],
+            specialty: ["街区游览", "火锅故事", "茶馆文化", "川剧体验"], encyclopedia: "entity-detail.html?id=kuanzhai",
+            story: "宽窄巷子聚合传统街巷、餐饮品牌与城市旅游，是理解成都火锅文旅消费的重要窗口。",
+            images: [image("photo-1518005020951-eccb494ad742"), image("photo-1592861956120-e524fc739696"), image("photo-1523906834658-6e24ef2386f9")]
+        },
+        {
+            id: 6, name: "郫县豆瓣传统技艺体验点", type: "非遗相关店", district: "郫都区", address: "成都市郫都区安德街道中国川菜产业园郫县豆瓣相关展示点",
+            x: 24, y: 55, lng: 103.8688, lat: 30.8158, geoSource: "真实经纬度定位", score: 4.9, reviews: 740, price: 45, distance: "18.6km", time: "09:00-17:30",
+            feature: ["麻辣牛油"], tags: ["非遗技艺", "底料炒制", "研学体验"],
+            specialty: ["牛油", "辣椒", "花椒", "豆瓣"], encyclopedia: "entity-detail.html?id=baseworkshop",
+            story: "工坊展示牛油、辣椒、花椒、郫县豆瓣等原料的配比和炒制流程，可联动研学路线。",
+            images: [image("photo-1604908176997-125f25cc6f3d"), image("photo-1606914501449-5a96b6ce24ca"), image("photo-1596040033229-a9821ebd058d")]
+        },
+        {
+            id: 7, name: "望平街社区火锅", type: "特色店", district: "成华区", address: "成都市成华区望平街",
+            x: 69, y: 41, lng: 104.1017, lat: 30.6556, geoSource: "真实经纬度定位", score: 4.4, reviews: 1986, price: 65, distance: "5.0km", time: "11:00-00:30",
+            feature: ["清油火锅", "特色火锅"], tags: ["市井文化", "社区火锅", "夜间消费"],
+            specialty: ["耙牛肉", "贡菜丸子", "午餐肉", "脑花"], encyclopedia: "entity-detail.html?id=wangping",
+            story: "望平街聚集社区餐饮、夜间消费和年轻客群，适合展示成都烟火气与当代火锅生活方式。",
+            images: [image("photo-1555396273-367ea4eb4db5"), image("photo-1514933651103-005eec06c04b"), image("photo-1552566626-52f8b828add9")]
+        },
+        {
+            id: 8, name: "文殊坊香油蘸料文化点", type: "传统油坊", district: "青羊区", address: "成都市青羊区文殊坊历史文化街区",
+            x: 31, y: 70, lng: 104.0736, lat: 30.6756, geoSource: "真实经纬度定位", score: 4.3, reviews: 520, price: 30, distance: "7.2km", time: "09:00-18:00",
+            feature: [], tags: ["香油蒜泥", "传统油坊", "非遗技艺"],
+            specialty: ["小磨香油", "蒜泥", "香菜", "蚝油"], encyclopedia: "entity-detail.html?id=oilworkshop",
+            story: "油坊展示小磨香油制作工艺和成都火锅蘸料搭配，补足火锅体验中的味碟文化叙事。",
+            images: [image("photo-1474979266404-7eaacbcd87c5"), image("photo-1506368249639-73a05d6f6488"), image("photo-1512621776951-a57141f2eefd")]
+        },
+        {
+            id: 9, name: "青石桥海鲜水产市场", type: "食材来源", district: "锦江区", address: "成都市锦江区青石桥中街青石桥海鲜水产市场",
+            x: 74, y: 62, lng: 104.0752, lat: 30.6536, geoSource: "真实经纬度定位", score: 4.2, reviews: 915, price: 0, distance: "8.5km", time: "05:00-15:00",
+            feature: [], tags: ["食材来源", "供应链", "毛肚"],
+            specialty: ["毛肚", "鸭肠", "黄喉", "鲜菜"], encyclopedia: "entity-detail.html?id=market",
+            story: "食材市场展示毛肚、鸭肠、黄喉等火锅食材的流通关系，用于说明成都火锅供应链。",
+            images: [image("photo-1542838132-92c53300491e"), image("photo-1615485500704-8e990f9900f7"), image("photo-1488459716781-31db52582fe9")]
+        }
+    ];
+
+    const routes = [
+        { id: "r1", name: "老字号品鉴路线", meta: "5个点位 | 约6.8km", time: "预计用时：3-4小时", img: image("photo-1552566626-52f8b828add9"), points: [5, 2, 1, 3] },
+        { id: "r2", name: "火锅非遗体验路线", meta: "6个点位 | 约12.3km", time: "预计用时：5-6小时", img: image("photo-1604908176997-125f25cc6f3d"), points: [6, 8, 9, 1] },
+        { id: "r3", name: "市井火锅文化路线", meta: "7个点位 | 约15.6km", time: "预计用时：6-8小时", img: image("photo-1517248135467-4c7edcad34c4"), points: [5, 7, 3, 4] },
+        { id: "r4", name: "一日游经典路线", meta: "8个点位 | 约18.9km", time: "预计用时：7-9小时", img: image("photo-1544025162-d76694265947"), points: [5, 2, 6, 8, 9, 1] }
+    ];
+
+    const layers = [
+        { id: "story", name: "老字号故事", img: image("photo-1500530855697-b586d89ba3ee"), active: true, types: ["老字号"] },
+        { id: "dock", name: "码头文化", img: image("photo-1518005020951-eccb494ad742"), active: false, tags: ["码头文化", "市井文化"] },
+        { id: "craft", name: "底料炒制技艺", img: image("photo-1606914501449-5a96b6ce24ca"), active: true, tags: ["非遗技艺", "底料炒制"] },
+        { id: "sauce", name: "香油蒜泥蘸料文化", img: image("photo-1474979266404-7eaacbcd87c5"), active: true, tags: ["香油蒜泥"] },
+        { id: "source", name: "食材来源", img: image("photo-1542838132-92c53300491e"), active: false, types: ["食材来源"] },
+        { id: "route", name: "火锅文化路线", img: image("photo-1555126634-323283e090fa"), active: false, tags: ["老字号故事", "市井文化"] }
+    ];
+
+    const state = {
+        keyword: "",
+        mode: "store",
+        score: null,
+        price: null,
+        filters: { district: [], feature: [], type: [], tag: [] },
+        selectedId: 1,
+        activeRoute: "r1",
+        layers: Object.fromEntries(layers.map(layer => [layer.id, layer.active])),
+        routePoints: new Set([1])
+    };
+
+    const markerLayer = document.getElementById("markerLayer");
+    const legendBar = document.getElementById("legendBar");
+    const infoCard = document.getElementById("infoCard");
+    const detailPopup = document.getElementById("detailPopup");
+    const resultList = document.getElementById("resultList");
+    const routeDock = document.getElementById("routeDock");
+    const layerDock = document.getElementById("layerDock");
+    const routePolyline = document.getElementById("routePolyline");
+    const cultureMap = document.getElementById("cultureMap");
+    const mapStatus = document.getElementById("mapStatus");
+    const urlParams = new URLSearchParams(window.location.search);
+    const ENABLE_AMAP = urlParams.get("amap") === "1";
+    const API_BASE_URL = urlParams.get("apiBase") || "http://localhost:8080/api/v1";
+    let amap = null;
+    let amapMarkers = [];
+    let amapRouteLine = null;
+    let amapLoadState = "idle";
+    let amapConfigPromise = null;
+    let routePlanner = null;
+    let routeRenderToken = 0;
+
+    function selectedPoint() {
+        return points.find(point => point.id === state.selectedId) || points[0];
+    }
+
+    function collectChecked(filterName) {
+        return Array.from(document.querySelectorAll(`[data-filter="${filterName}"] input:checked`)).map(input => input.value);
+    }
+
+    function syncFilterState() {
+        ["district", "feature", "type", "tag"].forEach(name => {
+            state.filters[name] = collectChecked(name);
+        });
+        state.keyword = document.getElementById("searchInput").value.trim().toLowerCase();
+    }
+
+    function matchesMulti(valueOrList, selectedValues) {
+        if (!selectedValues.length) return true;
+        const values = Array.isArray(valueOrList) ? valueOrList : [valueOrList];
+        return selectedValues.some(value => values.includes(value));
+    }
+
+    function getFilteredPoints() {
+        syncFilterState();
+        return points.filter(point => {
+            const keywordText = [point.name, point.address, point.district, point.type, ...point.tags, ...point.specialty].join(" ").toLowerCase();
+            const priceOk = !state.price || (point.price >= state.price[0] && point.price <= state.price[1]);
+            const modeOk = state.mode === "landmark" ? ["文化地标", "非遗相关店", "食材来源", "传统油坊"].includes(point.type) : true;
+            return modeOk
+                && (!state.keyword || keywordText.includes(state.keyword))
+                && matchesMulti(point.district, state.filters.district)
+                && matchesMulti(point.feature, state.filters.feature)
+                && matchesMulti(point.type, state.filters.type)
+                && matchesMulti(point.tags, state.filters.tag)
+                && (!state.score || point.score >= state.score)
+                && priceOk;
+        });
+    }
+
+    function renderLegend() {
+        legendBar.innerHTML = Object.values(markerTypes).map(type => `
+            <span class="legend-item">
+                <span class="legend-icon" style="background:${type.color}"><i class="fa-solid ${type.icon}"></i></span>
+                ${type.label}
+            </span>
+        `).join("");
+    }
+
+    function canLoadAmap() {
+        return ENABLE_AMAP && (location.protocol === "http:" || location.protocol === "https:");
+    }
+
+    function setMapStatus(message) {
+        mapStatus.textContent = message || "";
+    }
+
+    function fetchAmapConfig() {
+        if (!amapConfigPromise) {
+            amapConfigPromise = fetch(`${API_BASE_URL}/system/map-config`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(result => result.data || result);
+        }
+        return amapConfigPromise;
+    }
+
+    function loadAmapScript() {
+        if (!ENABLE_AMAP) {
+            amapLoadState = "failed";
+            setMapStatus("已使用静态文化地图。后端地图配置可用后，可在页面地址后追加 ?amap=1 启用高德地图。");
+            return;
+        }
+        if (!canLoadAmap()) {
+            amapLoadState = "failed";
+            setMapStatus("当前为 file:// 直接打开，高德地图 JS API 会触发来源校验；已切换为静态文化地图。请用本地服务器访问，并追加 ?amap=1 启用高德地图。");
+            return;
+        }
+        if (amapLoadState !== "idle") return;
+        amapLoadState = "loading";
+        setMapStatus("正在从后端读取高德地图配置...");
+        fetchAmapConfig()
+            .then(config => {
+                if (!config.enabled || !config.jsApiKey) {
+                    throw new Error("后端未启用高德地图或未配置 jsApiKey");
+                }
+                if (config.securityJsCode) {
+                    window._AMapSecurityConfig = { securityJsCode: config.securityJsCode };
+                }
+                const jsApiUrl = config.jsApiUrl || "https://webapi.amap.com/maps";
+                const jsApiVersion = config.jsApiVersion || "2.0";
+                const script = document.createElement("script");
+                script.src = `${jsApiUrl}?v=${encodeURIComponent(jsApiVersion)}&key=${encodeURIComponent(config.jsApiKey)}`;
+                script.async = true;
+                script.onload = () => {
+                    amapLoadState = "loaded";
+                    setMapStatus("");
+                    render();
+                };
+                script.onerror = () => {
+                    amapLoadState = "failed";
+                    setMapStatus("高德地图脚本加载失败，已切换为静态文化地图。");
+                    render();
+                };
+                setMapStatus("正在加载高德地图...");
+                document.head.appendChild(script);
+            })
+            .catch(error => {
+                amapLoadState = "failed";
+                setMapStatus(`读取后端地图配置失败：${error.message}。已切换为静态文化地图。`);
+                render();
+            });
+    }
+
+    function initAmap() {
+        if (amap) return true;
+        if (!window.AMap) {
+            loadAmapScript();
+            return false;
+        }
+        try {
+            amap = new AMap.Map("amapContainer", {
+                zoom: 12,
+                center: [104.0668, 30.6574],
+                viewMode: "2D",
+                mapStyle: "amap://styles/normal",
+                resizeEnable: true
+            });
+            cultureMap.classList.add("amap-loaded");
+            setMapStatus("");
+            return true;
+        } catch (error) {
+            amap = null;
+            amapLoadState = "failed";
+            cultureMap.classList.remove("amap-loaded");
+            setMapStatus("高德地图初始化失败：当前 key 可能未绑定 JS API Web 端或未允许当前域名。已切换为静态文化地图。");
+            return false;
+        }
+    }
+
+    function createAmapMarkerContent(point, marker, hidden, active, routeIndex) {
+        return `
+            <div class="amap-custom-marker${active ? " active" : ""}${hidden ? " hidden" : ""}" style="background:${marker.color}">
+                ${routeIndex > 0 ? `<strong>${routeIndex}</strong>` : `<i class="fa-solid ${marker.icon}"></i>`}
+                ${active ? `<span class="amap-marker-label">${point.name}（${point.type}）</span>` : ""}
+            </div>
+        `;
+    }
+
+    function renderAmapMarkers(filtered) {
+        const visibleIds = new Set(filtered.map(point => point.id));
+        if (amapMarkers.length) {
+            amap.remove(amapMarkers);
+            amapMarkers = [];
+        }
+
+        amapMarkers = filtered.map(point => {
+            const marker = markerTypes[point.type] || markerTypes["特色店"];
+            const hidden = !visibleIds.has(point.id);
+            const active = point.id === state.selectedId;
+            const routeIndex = Array.from(state.routePoints).indexOf(point.id) + 1;
+            const amapMarker = new AMap.Marker({
+                position: [point.lng, point.lat],
+                content: createAmapMarkerContent(point, marker, hidden, active, routeIndex),
+                offset: new AMap.Pixel(18, 18),
+                zIndex: active ? 160 : 120
+            });
+            amapMarker.on("click", () => {
+                state.selectedId = point.id;
+                amap.setCenter([point.lng, point.lat]);
+                render();
+            });
+            return amapMarker;
+        });
+
+        amap.add(amapMarkers);
+    }
+
+    function renderMarkers(filtered) {
+        if (initAmap()) {
+            markerLayer.innerHTML = "";
+            renderAmapMarkers(filtered);
+            return;
+        }
+
+        const visibleIds = new Set(filtered.map(point => point.id));
+        markerLayer.innerHTML = points.map(point => {
+            const marker = markerTypes[point.type] || markerTypes["特色店"];
+            const hidden = visibleIds.has(point.id) ? "" : " hidden";
+            const active = point.id === state.selectedId ? " active" : "";
+            const routeIndex = Array.from(state.routePoints).indexOf(point.id) + 1;
+            return `
+                <button class="map-marker${active}${hidden}" style="left:${point.x}%; top:${point.y}%; background:${marker.color}" data-point="${point.id}" type="button" title="${point.name}">
+                    ${routeIndex > 0 ? `<strong>${routeIndex}</strong>` : `<i class="fa-solid ${marker.icon}"></i>`}
+                    ${point.id === state.selectedId ? `<span class="marker-label">${point.name}（${point.type}）</span>` : ""}
+                </button>
+            `;
+        }).join("");
+
+        document.querySelectorAll(".map-marker").forEach(marker => {
+            marker.addEventListener("click", () => {
+                state.selectedId = Number(marker.dataset.point);
+                render();
+            });
+        });
+    }
+
+    function renderInfoCard() {
+        const point = selectedPoint();
+        const tags = point.tags.map(tag => `<span class="food-tag">${tag}</span>`).join("");
+        const dishes = point.specialty.map((dish, index) => `
+            <div class="dish-card">
+                <img src="${point.images[index % point.images.length]}" alt="${dish}">
+                <span>${dish}</span>
+            </div>
+        `).join("");
+        const inRoute = state.routePoints.has(point.id);
+
+        detailPopup.classList.remove("is-hidden");
+        infoCard.innerHTML = `
+            <article class="info-card">
+                <div class="card-head">
+                    <div>
+                        <div class="title-line">
+                            <h2 class="place-title">${point.name}</h2>
+                            <span class="type-tag">${point.type}</span>
+                        </div>
+                    </div>
+                    <button class="close-btn" id="clearSelection" type="button" aria-label="关闭详情"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="rating">
+                    <span class="stars">★★★★★</span>
+                    <strong>${point.score.toFixed(1)}</strong>
+                    <span style="color:var(--color-text-sub)">(${point.reviews}条评价)</span>
+                </div>
+                <div style="font-size:14px;color:#D9C6BC">人均：￥${point.price}</div>
+                <div class="photo-grid">
+                    <img src="${point.images[0]}" alt="${point.name}">
+                    <div class="photo-stack">
+                        <img src="${point.images[1]}" alt="${point.name}菜品">
+                        <img src="${point.images[2]}" alt="${point.name}环境">
+                    </div>
+                </div>
+                <div class="info-list">
+                    <div class="info-row"><i class="fa-solid fa-location-dot"></i><span>地址：${point.address}</span></div>
+                    <div class="info-row"><i class="fa-solid fa-circle-dot"></i><span>距离您当前位置 ${point.distance}</span></div>
+                    <div class="info-row"><i class="fa-regular fa-clock"></i><span>营业时间：${point.time}</span></div>
+                    <div class="info-row"><i class="fa-solid fa-tags"></i><div class="tag-cloud"><span>标签：</span>${tags}</div></div>
+                </div>
+                <div class="section-label">招牌菜：</div>
+                <div class="dish-grid">${dishes}</div>
+                <div class="story-head">
+                    <span>历史故事：</span>
+                    <a href="${point.encyclopedia}" style="color:#6FA8FF;text-decoration:none;font-size:13px">展开</a>
+                </div>
+                <p class="story">${point.story}</p>
+                <div class="action-grid">
+                    <button class="btn orange" id="encyclopediaButton" type="button"><i class="fa-solid fa-triangle-exclamation"></i> 查看百科详情</button>
+                    <button class="btn primary" type="button"><i class="fa-solid fa-location-arrow"></i> 导航前往</button>
+                    <button class="btn ghost" id="routeToggle" type="button"><i class="fa-regular fa-compass"></i> ${inRoute ? "移出路线" : "加入路线"}</button>
+                    <button class="btn ghost" type="button"><i class="fa-regular fa-star"></i> 收藏</button>
+                </div>
+            </article>
+        `;
+
+        document.getElementById("clearSelection").addEventListener("click", () => {
+            state.selectedId = null;
+            render();
+        });
+        document.getElementById("encyclopediaButton").addEventListener("click", () => {
+            window.location.assign(point.encyclopedia);
+        });
+        document.getElementById("routeToggle").addEventListener("click", () => {
+            if (state.routePoints.has(point.id)) state.routePoints.delete(point.id);
+            else state.routePoints.add(point.id);
+            render();
+        });
+    }
+
+    function renderEmptyInfo() {
+        detailPopup.classList.add("is-hidden");
+        infoCard.innerHTML = "";
+    }
+
+    function renderList(filtered) {
+        if (!filtered.length) {
+            resultList.innerHTML = `<div class="empty-state">暂无相关点位。可尝试清空筛选或搜索“毛肚”“老字号”“非遗技艺”。</div>`;
+            return;
+        }
+        resultList.innerHTML = filtered.map(point => `
+            <button class="result-item ${point.id === state.selectedId ? "active" : ""}" data-point="${point.id}" type="button">
+                <div class="result-name">${point.name}</div>
+                <div class="result-meta">${point.address}</div>
+                <div class="result-meta">${point.tags.slice(0, 3).join(" / ")} | 评分 ${point.score} | ${point.distance}</div>
+            </button>
+        `).join("");
+        document.querySelectorAll(".result-item").forEach(item => {
+            item.addEventListener("click", () => {
+                state.selectedId = Number(item.dataset.point);
+                render();
+            });
+        });
+    }
+
+    function renderRoutes() {
+        routeDock.innerHTML = routes.map(route => `
+            <button class="route-card ${route.id === state.activeRoute ? "active" : ""}" data-route="${route.id}" type="button">
+                <img src="${route.img}" alt="${route.name}">
+                <div class="route-body">
+                    <div class="route-title">${route.name}</div>
+                    <div class="route-meta" data-route-meta="${route.id}">${route.actualMeta || route.meta}<br>${route.actualTime || route.time}</div>
+                </div>
+            </button>
+        `).join("");
+        document.querySelectorAll(".route-card").forEach(card => {
+            card.addEventListener("click", () => {
+                const route = routes.find(item => item.id === card.dataset.route);
+                state.activeRoute = route.id;
+                state.routePoints = new Set(route.points);
+                state.selectedId = route.points[0];
+                render();
+            });
+        });
+    }
+
+    function ensureDrivingPlanner() {
+        if (!window.AMap || !amap) return Promise.reject(new Error("高德地图尚未初始化"));
+        if (routePlanner) return Promise.resolve(routePlanner);
+        return new Promise((resolve, reject) => {
+            AMap.plugin(["AMap.Driving"], () => {
+                try {
+                    routePlanner = new AMap.Driving({
+                        map: null,
+                        policy: AMap.DrivingPolicy.LEAST_TIME,
+                        extensions: "base"
+                    });
+                    resolve(routePlanner);
+                } catch (error) {
+                    reject(error);
+                }
+            });
+        });
+    }
+
+    function extractDrivingPath(result) {
+        const path = result?.routes?.[0];
+        if (!path) return { points: [], distance: 0, time: 0 };
+        const points = [];
+        (path.steps || []).forEach(step => {
+            (step.path || []).forEach(item => {
+                const lng = typeof item.getLng === "function" ? item.getLng() : item.lng;
+                const lat = typeof item.getLat === "function" ? item.getLat() : item.lat;
+                if (lng && lat) points.push([lng, lat]);
+            });
+        });
+        return {
+            points,
+            distance: Number(path.distance || 0),
+            time: Number(path.time || 0)
+        };
+    }
+
+    function planDrivingSegment(planner, startPoint, endPoint) {
+        return new Promise(resolve => {
+            planner.search(
+                [startPoint.lng, startPoint.lat],
+                [endPoint.lng, endPoint.lat],
+                (status, result) => {
+                    if (status === "complete") {
+                        resolve(extractDrivingPath(result));
+                        return;
+                    }
+                    resolve({
+                        points: [[startPoint.lng, startPoint.lat], [endPoint.lng, endPoint.lat]],
+                        distance: 0,
+                        time: 0
+                    });
+                }
+            );
+        });
+    }
+
+    function updateActiveRouteSummary(distance, time) {
+        const route = routes.find(item => item.id === state.activeRoute);
+        if (!route || !distance) return;
+        route.actualMeta = `${route.points.length}个点位 | 实际约${(distance / 1000).toFixed(1)}km`;
+        if (time) {
+            const hours = Math.floor(time / 3600);
+            const minutes = Math.round((time % 3600) / 60);
+            route.actualTime = `高德预计：${hours ? `${hours}小时` : ""}${minutes}分钟`;
+        }
+        const meta = document.querySelector(`[data-route-meta="${route.id}"]`);
+        if (meta) meta.innerHTML = `${route.actualMeta}<br>${route.actualTime || route.time}`;
+    }
+
+    function renderAmapActualRoute(routePointObjects) {
+        const token = ++routeRenderToken;
+        if (amapRouteLine) {
+            amap.remove(amapRouteLine);
+            amapRouteLine = null;
+        }
+        if (routePointObjects.length < 2) return;
+
+        ensureDrivingPlanner()
+            .then(async planner => {
+                const allPoints = [];
+                let totalDistance = 0;
+                let totalTime = 0;
+                for (let index = 0; index < routePointObjects.length - 1; index += 1) {
+                    const segment = await planDrivingSegment(planner, routePointObjects[index], routePointObjects[index + 1]);
+                    if (token !== routeRenderToken) return;
+                    if (segment.points.length) {
+                        if (allPoints.length) segment.points.shift();
+                        allPoints.push(...segment.points);
+                    }
+                    totalDistance += segment.distance;
+                    totalTime += segment.time;
+                }
+                if (!allPoints.length || token !== routeRenderToken) return;
+                amapRouteLine = new AMap.Polyline({
+                    path: allPoints,
+                    strokeColor: "#C9362C",
+                    strokeWeight: 6,
+                    strokeOpacity: 0.92,
+                    strokeStyle: "solid",
+                    lineJoin: "round",
+                    lineCap: "round",
+                    zIndex: 80
+                });
+                amap.add(amapRouteLine);
+                amap.setFitView([...amapMarkers, amapRouteLine], false, [90, 420, 150, 80]);
+                updateActiveRouteSummary(totalDistance, totalTime);
+            })
+            .catch(() => {
+                amapRouteLine = new AMap.Polyline({
+                    path: routePointObjects.map(point => [point.lng, point.lat]),
+                    strokeColor: "#C9362C",
+                    strokeWeight: 5,
+                    strokeOpacity: 0.9,
+                    strokeStyle: "dashed",
+                    lineJoin: "round",
+                    lineCap: "round",
+                    zIndex: 80
+                });
+                amap.add(amapRouteLine);
+            });
+    }
+
+    function renderRouteLine() {
+        const routePointObjects = Array.from(state.routePoints).map(id => points.find(point => point.id === id)).filter(Boolean);
+        if (amap) {
+            renderAmapActualRoute(routePointObjects);
+        }
+
+        if (routePointObjects.length < 2) {
+            routePolyline.setAttribute("points", "");
+            return;
+        }
+        routePolyline.setAttribute("points", routePointObjects.map(point => `${point.x},${point.y}`).join(" "));
+    }
+
+    function renderLayers() {
+        const title = `<div class="layer-title">文化专题图层</div>`;
+        const cards = layers.map(layer => `
+            <div class="layer-card ${state.layers[layer.id] ? "active" : ""}">
+                <img src="${layer.img}" alt="${layer.name}">
+                <div class="layer-name">${layer.name}</div>
+                <button class="switch ${state.layers[layer.id] ? "on" : ""}" data-layer="${layer.id}" type="button" aria-label="${layer.name}开关"></button>
+            </div>
+        `).join("");
+        layerDock.innerHTML = title + cards;
+        document.querySelectorAll(".switch").forEach(sw => {
+            sw.addEventListener("click", () => {
+                state.layers[sw.dataset.layer] = !state.layers[sw.dataset.layer];
+                render();
+            });
+        });
+    }
+
+    function render() {
+        const filtered = getFilteredPoints();
+        if (state.selectedId && !points.some(point => point.id === state.selectedId)) state.selectedId = filtered[0]?.id || null;
+        renderLegend();
+        renderMarkers(filtered);
+        state.selectedId ? renderInfoCard() : renderEmptyInfo();
+        renderList(filtered);
+        renderRoutes();
+        renderRouteLine();
+        renderLayers();
+    }
+
+    document.getElementById("searchInput").addEventListener("input", render);
+    document.getElementById("searchButton").addEventListener("click", render);
+    document.getElementById("applyFilters").addEventListener("click", render);
+    document.getElementById("resetFilters").addEventListener("click", () => {
+        document.querySelectorAll("input[type='checkbox']").forEach(input => input.checked = false);
+        document.querySelectorAll(".pill.active").forEach(pill => pill.classList.remove("active"));
+        document.getElementById("searchInput").value = "";
+        state.score = null;
+        state.price = null;
+        state.mode = "store";
+        document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.tab === "store"));
+        render();
+    });
+
+    document.querySelectorAll("input[type='checkbox']").forEach(input => input.addEventListener("change", render));
+    document.querySelectorAll("[data-clear]").forEach(button => {
+        button.addEventListener("click", () => {
+            const filter = button.dataset.clear;
+            document.querySelectorAll(`[data-filter="${filter}"] input`).forEach(input => input.checked = false);
+            document.querySelectorAll(`[data-filter="${filter}"] .pill`).forEach(pill => pill.classList.remove("active"));
+            if (filter === "score") state.score = null;
+            if (filter === "price") state.price = null;
+            render();
+        });
+    });
+
+    document.querySelectorAll('[data-filter="score"] .pill').forEach(pill => {
+        pill.addEventListener("click", () => {
+            document.querySelectorAll('[data-filter="score"] .pill').forEach(item => item.classList.remove("active"));
+            pill.classList.add("active");
+            state.score = Number(pill.dataset.value);
+            render();
+        });
+    });
+
+    document.querySelectorAll('[data-filter="price"] .pill').forEach(pill => {
+        pill.addEventListener("click", () => {
+            document.querySelectorAll('[data-filter="price"] .pill').forEach(item => item.classList.remove("active"));
+            pill.classList.add("active");
+            state.price = pill.dataset.value.split("-").map(Number);
+            render();
+        });
+    });
+
+    document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+            document.querySelectorAll(".tab").forEach(item => item.classList.remove("active"));
+            tab.classList.add("active");
+            state.mode = tab.dataset.tab;
+            render();
+        });
+    });
+
+    render();
+</script>
+</body>
+</html>

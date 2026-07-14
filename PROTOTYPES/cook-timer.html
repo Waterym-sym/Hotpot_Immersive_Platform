@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模拟涮煮助手 - 成都火锅文化平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+    <script src="js/playSpecStore.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-canvas': '#0F0F0F',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .glass { background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(212, 162, 77, 0.2); }
+        .canvas-grid { background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 30px 30px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-hotpot-canvas text-white min-h-screen canvas-grid" x-data="cookPage()">
+    <nav class="fixed top-0 w-full z-50 h-16 bg-hotpot-dark/90 border-b border-hotpot-gold/20 flex items-center justify-between px-4 md:px-6">
+        <div class="flex items-center gap-3 md:gap-4 min-w-0">
+            <a href="index.html" class="flex items-center gap-2 shrink-0 group" title="返回首页">
+                <div class="w-8 h-8 bg-hotpot-red rounded-full flex items-center justify-center group-hover:ring-2 ring-hotpot-gold/40 transition-all">
+                    <i class="fa-solid fa-arrow-left text-white text-xs"></i>
+                </div>
+                <div class="min-w-0">
+                    <span class="serif font-bold tracking-wider text-sm md:text-base block truncate">涮煮助手</span>
+                    <span class="text-[10px] text-gray-500 hidden sm:block">并行计时 · 到点提醒</span>
+                </div>
+            </a>
+            <div class="h-8 w-px bg-white/10 shrink-0 hidden md:block"></div>
+            <a href="graph-explorer.html" class="text-xs text-gray-400 hover:text-hotpot-gold hidden lg:inline whitespace-nowrap">图谱探索</a>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="graph-explorer.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold" title="图谱探索"><i class="fa-solid fa-diagram-project text-sm"></i></a>
+            <a href="diy-base.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold hidden sm:flex" title="底料 DIY"><i class="fa-solid fa-mortar-pestle text-sm"></i></a>
+            <a href="profile.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold" title="个人中心"><i class="fa-regular fa-user text-sm"></i></a>
+        </div>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row w-full min-h-screen pt-16">
+        <div class="lg:hidden flex gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 border-b border-hotpot-gold/20 bg-hotpot-dark/85 backdrop-blur-md shrink-0 items-center text-[11px] font-bold">
+            <a href="graph-explorer.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">图谱</a>
+            <a href="diy-base.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">DIY</a>
+            <span class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-hotpot-gold text-hotpot-dark">涮煮</span>
+            <a href="quiz.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">问答</a>
+            <a href="report.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">报告</a>
+            <a href="profile.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">我的</a>
+        </div>
+
+        <aside class="hidden lg:flex w-72 shrink-0 flex-col border-r border-hotpot-gold/20 glass sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto no-scrollbar p-6 gap-6">
+            <div>
+                <h2 class="text-[10px] text-hotpot-gold uppercase tracking-widest font-bold mb-4">视图控制 · 玩法导航</h2>
+                <nav class="space-y-1 text-sm">
+                    <a href="diy-base.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-sliders w-4 text-center"></i> 底料配方 DIY</a>
+                    <a href="cook-timer.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-hotpot-gold/15 text-hotpot-gold border border-hotpot-gold/35"><i class="fa-solid fa-stopwatch w-4 text-center"></i> 涮煮助手</a>
+                    <a href="quiz.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-circle-question w-4 text-center"></i> 知识问答</a>
+                    <a href="report.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-file-lines w-4 text-center"></i> 探索报告</a>
+                    <a href="profile.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-regular fa-user w-4 text-center"></i> 个人中心</a>
+                    <a href="graph-explorer.html" class="flex items-center gap-2 px-3 py-2.5 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold mt-3 pt-3 border-t border-white/10"><i class="fa-solid fa-diagram-project w-4 text-center"></i> 图谱探索</a>
+                </nav>
+            </div>
+            <div>
+                <h3 class="text-[10px] text-gray-400 uppercase tracking-widest font-bold mb-3">参考时长（秒）</h3>
+                <ul class="text-xs text-gray-400 space-y-1.5 font-mono border-t border-white/10 pt-3">
+                    <li class="flex justify-between"><span>毛肚</span><span class="text-hotpot-gold">10</span></li>
+                    <li class="flex justify-between"><span>鸭肠</span><span class="text-hotpot-gold">12</span></li>
+                    <li class="flex justify-between"><span>黄喉</span><span class="text-hotpot-gold">25</span></li>
+                    <li class="flex justify-between"><span>嫩牛肉</span><span class="text-hotpot-gold">20</span></li>
+                    <li class="flex justify-between"><span>土豆片</span><span class="text-hotpot-gold">90</span></li>
+                    <li class="flex justify-between"><span>虾滑</span><span class="text-hotpot-gold">120</span></li>
+                    <li class="flex justify-between"><span>鸭血</span><span class="text-hotpot-gold">180</span></li>
+                </ul>
+            </div>
+        </aside>
+
+        <main class="flex-1 min-w-0 px-4 md:px-8 py-6 lg:py-10 pb-16 overflow-y-auto">
+            <header class="mb-8 max-w-4xl">
+                <p class="text-[10px] text-hotpot-gold uppercase tracking-widest font-bold mb-2">互动玩法</p>
+                <h1 class="serif text-2xl md:text-4xl font-bold text-white tracking-tight">涮煮计时台</h1>
+                <p class="text-gray-400 text-sm mt-3 leading-relaxed">最多并行 <strong class="text-white">3</strong> 路计时；结束可蜂鸣（可关）。数据来自内置 <code class="text-hotpot-gold bg-black/30 px-1.5 py-0.5 rounded text-xs">best_cook_time_seconds</code> 参考表。</p>
+            </header>
+
+            <div class="max-w-5xl space-y-6">
+                <div class="glass rounded-2xl p-4 md:p-5 text-sm text-gray-300 leading-relaxed lg:max-w-3xl">
+                    <strong class="text-hotpot-gold">流程提示：</strong>下锅 → 计时 → 起锅沥油 → 蘸油碟/干碟；毛肚类宜「七上八下」勿久煮。
+                </div>
+
+                <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    <template x-for="slot in slots" :key="slot.id">
+                        <div class="glass rounded-xl p-4 md:p-5 space-y-4 border-hotpot-gold/25 flex flex-col">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">灶位</span>
+                                <span class="text-xs text-gray-500 font-mono" x-text="slot.id"></span>
+                            </div>
+                            <select x-model="slot.foodId" class="w-full bg-black/40 border border-white/20 rounded-lg px-2 py-2.5 text-sm" :disabled="slot.running">
+                                <template x-for="f in foods" :key="f.id">
+                                    <option :value="f.id" x-text="f.label + '（' + f.sec + 's）'"></option>
+                                </template>
+                            </select>
+                            <div class="text-center font-mono text-4xl md:text-5xl font-bold text-hotpot-gold py-2" x-text="formatSec(slot.left)"></div>
+                            <div class="flex flex-wrap gap-2 justify-center mt-auto">
+                                <button type="button" @click="start(slot)" :disabled="slot.running" class="px-3 py-1.5 bg-hotpot-red rounded-lg text-xs font-bold disabled:opacity-40">开始</button>
+                                <button type="button" @click="pause(slot)" class="px-3 py-1.5 bg-white/10 rounded-lg text-xs hover:bg-white/15">暂停</button>
+                                <button type="button" @click="resume(slot)" class="px-3 py-1.5 bg-white/10 rounded-lg text-xs hover:bg-white/15">继续</button>
+                                <button type="button" @click="reset(slot)" class="px-3 py-1.5 bg-white/10 rounded-lg text-xs hover:bg-white/15">重置</button>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <label class="flex items-center gap-2 text-sm text-gray-400 glass rounded-xl px-4 py-3 cursor-pointer w-fit">
+                        <input type="checkbox" x-model="soundOn" class="accent-hotpot-red rounded"> 结束时播放提示音
+                    </label>
+                    <p x-show="msg" class="text-hotpot-gold text-sm glass rounded-xl px-4 py-3 border-hotpot-gold/40 flex-1 min-w-0" x-text="msg"></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const FOODS = [
+            { id: 'f1', label: '毛肚', sec: 10 },
+            { id: 'f4', label: '黄喉', sec: 25 },
+            { id: 'f5', label: '嫩牛肉', sec: 20 },
+            { id: 'f_yec', label: '鸭肠', sec: 12 },
+            { id: 'f2', label: '鸭血', sec: 180 },
+            { id: 'f_xh', label: '虾滑', sec: 120 },
+            { id: 'f_tdp', label: '土豆片', sec: 90 }
+        ];
+
+        function cookPage() {
+            return {
+                foods: FOODS,
+                soundOn: true,
+                msg: '',
+                slots: [
+                    { id: 's1', foodId: 'f1', left: 10, running: false, timer: null },
+                    { id: 's2', foodId: 'f4', left: 25, running: false, timer: null },
+                    { id: 's3', foodId: 'f5', left: 20, running: false, timer: null }
+                ],
+                formatSec(s) {
+                    return Math.max(0, Math.ceil(s)) + ' s';
+                },
+                foodSec(id) {
+                    const f = FOODS.find((x) => x.id === id);
+                    return f ? f.sec : 30;
+                },
+                beep() {
+                    if (!this.soundOn) return;
+                    try {
+                        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                        const o = ctx.createOscillator();
+                        const g = ctx.createGain();
+                        o.connect(g);
+                        g.connect(ctx.destination);
+                        o.frequency.value = 880;
+                        g.gain.value = 0.08;
+                        o.start();
+                        setTimeout(() => o.stop(), 180);
+                    } catch (_) {}
+                },
+                start(slot) {
+                    this.reset(slot);
+                    slot.left = this.foodSec(slot.foodId);
+                    slot.running = true;
+                    slot.timer = setInterval(() => {
+                        slot.left -= 0.1;
+                        if (slot.left <= 0) {
+                            slot.left = 0;
+                            clearInterval(slot.timer);
+                            slot.timer = null;
+                            slot.running = false;
+                            this.beep();
+                            if (window.hotpotPlaySpecStore) hotpotPlaySpecStore.recordCookFinish(slot.foodId);
+                            this.msg = '起锅提示：「' + (FOODS.find((f) => f.id === slot.foodId)?.label || '') + '」到点啦，尽快捞出！';
+                            setTimeout(() => {
+                                this.msg = '';
+                            }, 6000);
+                        }
+                    }, 100);
+                },
+                pause(slot) {
+                    if (slot.timer) {
+                        clearInterval(slot.timer);
+                        slot.timer = null;
+                    }
+                    slot.running = false;
+                },
+                resume(slot) {
+                    if (slot.left <= 0 || slot.running) return;
+                    slot.running = true;
+                    slot.timer = setInterval(() => {
+                        slot.left -= 0.1;
+                        if (slot.left <= 0) {
+                            slot.left = 0;
+                            clearInterval(slot.timer);
+                            slot.timer = null;
+                            slot.running = false;
+                            this.beep();
+                            if (window.hotpotPlaySpecStore) hotpotPlaySpecStore.recordCookFinish(slot.foodId);
+                        }
+                    }, 100);
+                },
+                reset(slot) {
+                    if (slot.timer) clearInterval(slot.timer);
+                    slot.timer = null;
+                    slot.running = false;
+                    slot.left = this.foodSec(slot.foodId);
+                }
+            };
+        }
+    </script>
+</body>
+</html>

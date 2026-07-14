@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>知识图谱探索 - 成都火锅文化数字展示与体验平台</title>
+    <script src="js/graphStore.js"></script>
+    <script src="js/playSpecStore.js"></script>
+    <script src="js/graphApi.js"></script>
+    <script src="js/graphExplorerState.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-canvas': '#0F0F0F',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .glass { background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(212, 162, 77, 0.2); }
+        .node-active { filter: drop-shadow(0 0 8px #BC2424); stroke: #BC2424; stroke-width: 3px; }
+        .canvas-grid { background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 30px 30px; }
+        
+        /* 隐藏滚动条 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-hotpot-canvas text-white overflow-hidden h-screen" x-data="graphExplorerPage()" x-init="init()">
+
+    <!-- 顶部导航区 -->
+    <div x-show="isFileProtocol" class="absolute top-16 left-0 right-0 z-[60] mx-4 glass border border-hotpot-red/40 rounded-xl px-4 py-3 text-xs text-amber-100 leading-relaxed">
+        当前为 <code class="text-hotpot-gold">file://</code> 协议：浏览器会禁止访问 <code class="text-hotpot-gold">http://localhost:8080</code> 接口。请在 <code class="text-white">PROTOTYPES</code> 目录执行
+        <code class="text-white bg-black/40 px-2 py-0.5 rounded">npx --yes serve . -p 5500</code>
+        后用 <code class="text-white">http://127.0.0.1:5500/graph-explorer.html</code> 打开；或将本页放到 Spring Boot 的 <code class="text-white">static</code> 下通过 8080 同源访问。
+    </div>
+
+    <nav class="absolute top-0 w-full z-50 h-16 bg-hotpot-dark/90 border-b border-hotpot-gold/20 flex items-center justify-between px-6">
+        <div class="flex items-center space-x-6">
+            <a href="index.html" class="flex items-center space-x-2">
+                <div class="w-8 h-8 bg-hotpot-red rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-diagram-project text-white text-xs"></i>
+                </div>
+                <span class="serif font-bold tracking-wider hidden md:block">图谱探索</span>
+            </a>
+            <div class="h-8 w-px bg-white/10 mx-2"></div>
+            <!-- 全局搜索框 -->
+            <div class="relative w-64 md:w-96" @click.outside="searchOpen = false">
+                <input type="text" placeholder="搜索 id 或名称，回车定位…" autocomplete="off"
+                       x-model="searchQuery"
+                       @focus="searchOpen = true"
+                       @keydown.enter.prevent="searchHits().length && jumpToSearchHit(searchHits()[0])"
+                       class="w-full bg-white/10 border border-white/20 rounded-full py-1.5 px-10 text-sm focus:outline-none focus:border-hotpot-gold transition-all">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+                <div x-show="searchOpen && searchQuery.trim().length && searchHits().length"
+                     x-transition
+                     class="absolute left-0 right-0 top-full mt-1 z-[70] glass rounded-xl border border-hotpot-gold/30 max-h-56 overflow-y-auto no-scrollbar py-1">
+                    <template x-for="hit in searchHits()" :key="hit.id">
+                        <button type="button" @click="jumpToSearchHit(hit)"
+                                class="w-full text-left px-3 py-2 text-xs hover:bg-white/10 flex justify-between gap-2">
+                            <span class="font-bold truncate" x-text="hit.label"></span>
+                            <span class="text-gray-500 shrink-0" x-text="hit.id"></span>
+                        </button>
+                    </template>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+            <!-- 模式切换 -->
+            <div class="bg-white/5 p-1 rounded-lg flex text-xs font-bold">
+                <button type="button" @click="mode = 'explore'" :class="mode === 'explore' ? 'bg-hotpot-gold text-hotpot-dark' : 'text-gray-400'" class="px-4 py-1.5 rounded transition-all">探索模式</button>
+                <button type="button" @click="mode = 'path'; pathFromInput = pathFromInput || '毛肚'" :class="mode === 'path' ? 'bg-hotpot-gold text-hotpot-dark' : 'text-gray-400'" class="px-4 py-1.5 rounded transition-all">路径发现</button>
+            </div>
+            <button type="button" @click="resetView()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-400" title="重置视图（回到毛肚中心）">
+                <i class="fa-solid fa-rotate-right"></i>
+            </button>
+            <button class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-gray-400">
+                <i class="fa-solid fa-gear"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- 图谱画布区 -->
+    <main class="relative w-full h-full pt-16 flex canvas-grid">
+        
+        <!-- 故事入口区 (PC 浮层) -->
+        <div x-show="!isGuided" x-transition class="absolute top-20 left-1/2 -translate-x-1/2 z-30 w-full max-w-5xl px-6">
+            <div class="flex space-x-4 overflow-x-auto no-scrollbar pb-4">
+                <!-- 故事卡片 1 -->
+                <div @click="startStory('从毛肚出发：经典必点的关系网')" class="flex-shrink-0 w-80 glass p-4 rounded-2xl cursor-pointer hover:border-hotpot-gold transition-all group">
+                    <div class="flex items-start justify-between mb-3">
+                        <span class="bg-hotpot-red/20 text-hotpot-red text-[10px] px-2 py-0.5 rounded uppercase font-bold">核心推荐</span>
+                        <i class="fa-solid fa-play text-hotpot-gold opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                    </div>
+                    <h4 class="font-bold text-sm mb-1">从毛肚出发：经典必点的关系网</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">看它如何连接产地雅安、老字号、涮烫技艺...</p>
+                    <div class="mt-4 flex -space-x-2">
+                        <div class="w-6 h-6 rounded-full border border-hotpot-dark bg-hotpot-red flex items-center justify-center text-[8px]">食</div>
+                        <div class="w-6 h-6 rounded-full border border-hotpot-dark bg-green-600 flex items-center justify-center text-[8px]">地</div>
+                        <div class="w-6 h-6 rounded-full border border-hotpot-dark bg-orange-600 flex items-center justify-center text-[8px]">技</div>
+                    </div>
+                </div>
+                <!-- 故事卡片 2 -->
+                <div @click="startStory('雅安：食材产地如何影响火锅')" class="flex-shrink-0 w-80 glass p-4 rounded-2xl cursor-pointer hover:border-hotpot-gold transition-all group">
+                    <div class="flex items-start justify-between mb-3">
+                        <span class="bg-green-600/20 text-green-500 text-[10px] px-2 py-0.5 rounded uppercase font-bold">产地探索</span>
+                        <i class="fa-solid fa-play text-hotpot-gold opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                    </div>
+                    <h4 class="font-bold text-sm mb-1">雅安：食材产地如何影响成都火锅</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">从地理视角看火锅文化的物质基础与流动。</p>
+                </div>
+                <!-- 故事卡片 3 -->
+                <div @click="startStory('非遗传承人：人与技艺的链路')" class="flex-shrink-0 w-80 glass p-4 rounded-2xl cursor-pointer hover:border-hotpot-gold transition-all group">
+                    <div class="flex items-start justify-between mb-3">
+                        <span class="bg-orange-600/20 text-orange-500 text-[10px] px-2 py-0.5 rounded uppercase font-bold">非遗传承</span>
+                        <i class="fa-solid fa-play text-hotpot-gold opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                    </div>
+                    <h4 class="font-bold text-sm mb-1">非遗传承人：人与技艺的链路</h4>
+                    <p class="text-xs text-gray-400 leading-relaxed">从技艺节点展开：七上八下、传承人张三等。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 引导态提示条 -->
+        <div x-show="isGuided" x-transition class="absolute top-20 left-1/2 -translate-x-1/2 z-40 bg-hotpot-gold text-hotpot-dark px-6 py-2 rounded-full flex items-center space-x-4 shadow-2xl font-bold text-sm">
+            <span><i class="fa-solid fa-location-arrow mr-2"></i> 已进入故事模式：<span x-text="guidedStory"></span></span>
+            <button type="button" @click="isGuided = false; mode = 'explore'" class="bg-hotpot-dark/10 hover:bg-hotpot-dark/20 w-6 h-6 rounded-full flex items-center justify-center" title="退出引导，保留当前画布">
+                <i class="fa-solid fa-xmark text-xs"></i>
+            </button>
+        </div>
+
+        <!-- 自适应扩展提示 (Toast) -->
+        <div x-show="showToast" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 translate-y-4" class="absolute bottom-10 left-1/2 -translate-x-1/2 z-50 glass px-6 py-3 rounded-2xl flex items-center space-x-4 border-hotpot-gold/50 shadow-2xl">
+            <i class="fa-solid fa-circle-info text-hotpot-gold"></i>
+            <span class="text-sm" x-text="toastMsg"></span>
+            <button type="button" x-show="showViewAll" @click="viewAll()" class="bg-hotpot-gold text-hotpot-dark px-3 py-1 rounded-lg text-xs font-bold hover:bg-yellow-500 transition-colors">查看全部</button>
+            <button @click="showToast = false" class="text-gray-500 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- 左侧过滤栏 (Fixed) -->
+        <aside x-show="showFilters" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="-translate-x-full" x-transition:enter-end="translate-x-0" class="w-72 glass h-full z-40 flex flex-col p-6 border-r border-hotpot-gold/20">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="font-bold text-hotpot-gold tracking-widest uppercase text-xs">视图控制面板</h3>
+                <button @click="showFilters = false" class="text-gray-500 hover:text-white"><i class="fa-solid fa-chevron-left"></i></button>
+            </div>
+
+            <!-- 路径控制 (仅在路径模式显示) -->
+            <template x-if="mode === 'path'">
+                <div class="mb-8 p-4 bg-white/5 rounded-xl border border-hotpot-gold/20 space-y-4">
+                    <div>
+                        <label class="text-[10px] text-gray-400 block mb-1 uppercase font-bold">起点 (Source)</label>
+                        <input type="text" x-model="pathFromInput" list="graph-entity-list" placeholder="id 或名称，如 f1 / 毛肚"
+                               class="w-full bg-hotpot-dark border border-white/20 rounded-lg p-2 text-sm outline-none focus:border-hotpot-gold">
+                    </div>
+                    <div class="flex justify-center py-1">
+                        <i class="fa-solid fa-arrow-down-long text-hotpot-gold"></i>
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-400 block mb-1 uppercase font-bold">终点 (Target)</label>
+                        <input type="text" x-model="pathToInput" list="graph-entity-list" placeholder="如 l3 / 雅安市"
+                               class="w-full bg-hotpot-dark border border-white/20 rounded-lg p-2 text-sm outline-none focus:border-hotpot-gold">
+                    </div>
+                    <div>
+                        <label class="text-[10px] text-gray-400 block mb-1 uppercase font-bold">最大跳数 maxHops</label>
+                        <input type="number" min="1" max="12" x-model.number="pathMaxHops"
+                               class="w-full bg-hotpot-dark border border-white/20 rounded-lg p-2 text-sm outline-none">
+                    </div>
+                    <button type="button" @click="computeShortestPath()"
+                            class="w-full py-2 bg-hotpot-red text-white rounded-lg text-xs font-bold">计算最短路径</button>
+                    <button type="button" x-show="pathViewActive" @click="restoreFullGraphAfterPath()"
+                            class="w-full py-2 border border-hotpot-gold/40 rounded-lg text-xs font-bold hover:bg-white/5">恢复完整图谱</button>
+                    <div x-show="pathResult && pathResult.found" class="text-[10px] text-gray-400 space-y-1 border-t border-white/10 pt-3">
+                        <p class="text-hotpot-gold font-bold">路径序列</p>
+                        <ol class="list-decimal list-inside space-y-0.5 max-h-32 overflow-y-auto no-scrollbar">
+                            <template x-for="(pn, idx) in (pathResult?.nodes || [])" :key="idx">
+                                <li><span x-text="pn.label || pn.id"></span> <span class="text-gray-600" x-text="'('+ (pn.id || '') +')'"></span></li>
+                            </template>
+                        </ol>
+                    </div>
+                    <datalist id="graph-entity-list">
+                        <template x-for="en in entities" :key="en.id">
+                            <option :value="String(en.id)" :label="en.label || en.id"></option>
+                        </template>
+                    </datalist>
+                </div>
+            </template>
+
+            <div class="flex-1 overflow-y-auto no-scrollbar space-y-8">
+                <!-- 实体类型过滤 -->
+                <div>
+                    <h4 class="text-[10px] text-gray-400 mb-4 font-bold uppercase tracking-widest">实体类型</h4>
+                    <div class="space-y-2">
+                        <label class="flex items-center space-x-3 cursor-pointer group">
+                            <input type="checkbox" x-model="filterFood" @change="onFilterChanged()" class="accent-hotpot-red">
+                            <span class="text-sm group-hover:text-hotpot-gold">核心食材 (Food)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer group">
+                            <input type="checkbox" x-model="filterLocation" @change="onFilterChanged()" class="accent-green-500">
+                            <span class="text-sm group-hover:text-hotpot-gold text-gray-400">产地/地点 (Location)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer group">
+                            <input type="checkbox" x-model="filterRestaurant" @change="onFilterChanged()" class="accent-blue-500">
+                            <span class="text-sm group-hover:text-hotpot-gold text-gray-400">店铺 (Restaurant)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer group">
+                            <input type="checkbox" x-model="filterTechnique" @change="onFilterChanged()" class="accent-orange-500">
+                            <span class="text-sm group-hover:text-hotpot-gold text-gray-400">非遗技艺 (Technique)</span>
+                        </label>
+                        <label class="flex items-center space-x-3 cursor-pointer group">
+                            <input type="checkbox" x-model="filterFigure" @change="onFilterChanged()" class="accent-purple-500">
+                            <span class="text-sm group-hover:text-hotpot-gold text-gray-400">人物 (Figure)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 复杂度控制 -->
+                <div>
+                    <h4 class="text-[10px] text-gray-400 mb-4 font-bold uppercase tracking-widest">加载复杂度 (Depth)</h4>
+                    <input type="range" min="1" max="3" step="1" x-model.number="subgraphDepth" @change="applySubgraphDepth()"
+                           class="w-full accent-hotpot-gold">
+                    <div class="flex justify-between text-[10px] text-gray-500 mt-2">
+                        <span>1 跳</span>
+                        <span>2 跳</span>
+                        <span>3 跳</span>
+                    </div>
+                </div>
+
+                <!-- 标签策略 -->
+                <div>
+                    <h4 class="text-[10px] text-gray-400 mb-4 font-bold uppercase tracking-widest">显示标签</h4>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button type="button" @click="setLabelPolicy('focus')"
+                                :class="labelPolicy === 'focus' ? 'bg-hotpot-gold text-hotpot-dark' : 'bg-white/5 hover:bg-white/10'"
+                                class="py-1.5 rounded text-[10px] font-bold">仅焦点</button>
+                        <button type="button" @click="setLabelPolicy('near')"
+                                :class="labelPolicy === 'near' ? 'bg-hotpot-gold text-hotpot-dark' : 'bg-white/5 hover:bg-white/10'"
+                                class="py-1.5 rounded text-[10px] font-bold">近距离</button>
+                        <button type="button" @click="setLabelPolicy('all')"
+                                :class="labelPolicy === 'all' ? 'bg-hotpot-gold text-hotpot-dark' : 'bg-white/5 hover:bg-white/10'"
+                                class="py-1.5 rounded text-[10px] font-bold">全部</button>
+                    </div>
+                </div>
+
+                <!-- 一键收敛 -->
+                <div>
+                    <h4 class="text-[10px] text-gray-400 mb-2 font-bold uppercase tracking-widest">视图收敛</h4>
+                    <button type="button" @click="convergeAroundSelection()"
+                            class="w-full py-2 bg-white/10 hover:bg-white/15 rounded-lg text-xs font-bold border border-white/10">
+                        隐藏非焦点分支（2 跳）
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-white/10 flex justify-between gap-2">
+                <button type="button" @click="undoView()" class="text-[10px] text-gray-500 hover:text-white uppercase font-bold shrink-0" title="撤销上一步扩展/收敛等"><i class="fa-solid fa-undo mr-1"></i> 撤销</button>
+                <button type="button" @click="clearWorkspace()" class="text-[10px] text-gray-500 hover:text-white uppercase font-bold shrink-0" title="回到毛肚中心并重置画布"><i class="fa-solid fa-trash-can mr-1"></i> 清空</button>
+            </div>
+        </aside>
+
+        <!-- 过滤器展开按钮 (当收起时) -->
+        <button x-show="!showFilters" @click="showFilters = true" class="absolute left-0 top-1/2 -translate-y-1/2 z-30 bg-hotpot-dark/80 border border-hotpot-gold/20 p-2 rounded-r-xl text-hotpot-gold hover:bg-hotpot-dark">
+            <i class="fa-solid fa-chevron-right"></i>
+        </button>
+
+        <!-- SVG 画布：节点与边来自 Neo4j /graph/subgraph；平移缩放、节点拖拽见 graphExplorerState.js -->
+        <div class="flex-1 relative overflow-hidden select-none"
+             @mousemove.window="onGraphWinMove($event)"
+             @mouseup.window="onGraphWinUp($event)"
+             @mouseleave.window="onGraphWinUp($event)">
+            <div x-show="loading" class="absolute inset-0 z-20 flex items-center justify-center bg-hotpot-canvas/80">
+                <div class="text-hotpot-gold text-sm font-bold"><i class="fa-solid fa-circle-notch fa-spin mr-2"></i> 正在加载图谱…</div>
+            </div>
+            <div x-show="!loading && loadError" class="absolute top-24 left-1/2 -translate-x-1/2 z-20 max-w-lg glass px-4 py-3 rounded-xl border border-hotpot-red/40 text-sm text-red-200" x-text="loadError"></div>
+
+            <svg x-ref="graphSvg"
+                 class="w-full h-full min-h-[480px] touch-none"
+                 :class="graphPanning ? 'cursor-grabbing' : 'cursor-grab'"
+                 :viewBox="'0 0 ' + canvasW + ' ' + canvasH"
+                 preserveAspectRatio="xMidYMid meet"
+                 @wheel.prevent="onGraphWheel($event)">
+                <defs>
+                    <marker id="arrow-gold" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                        <path d="M0,0 L8,4 L0,8 L2,4 Z" fill="rgba(212,162,77,0.45)" />
+                    </marker>
+                </defs>
+                <g x-ref="graphWorld" :transform="graphWorldTransform()">
+                    <rect :width="canvasW" :height="canvasH" fill="transparent"
+                          @mousedown.left="onCanvasPanStart($event)" />
+                    <g x-ref="edgeLayer"></g>
+                    <g x-ref="nodeLayer"></g>
+                </g>
+            </svg>
+
+            <p class="pointer-events-none absolute bottom-20 left-6 z-10 text-[10px] text-gray-500 max-w-xs leading-relaxed">
+                单击选中 · 双击或右键扩展（邻居≤15 换中心子图；否则分批合并）· 拖节点 · 空白平移 · 滚轮缩放
+            </p>
+            <p x-show="pathViewActive" class="pointer-events-none absolute bottom-32 left-6 z-10 text-[10px] text-hotpot-gold font-bold">
+                正在查看路径子图 — 侧栏路径模式可点「恢复完整图谱」
+            </p>
+
+            <!-- 画布左下角控件 -->
+            <div class="absolute bottom-6 left-6 z-10 flex space-x-2">
+                <button type="button" @click="zoomBy(1.2)" class="w-10 h-10 glass rounded-xl flex items-center justify-center hover:text-hotpot-gold transition-colors" title="放大"><i class="fa-solid fa-plus"></i></button>
+                <button type="button" @click="zoomBy(1 / 1.2)" class="w-10 h-10 glass rounded-xl flex items-center justify-center hover:text-hotpot-gold transition-colors" title="缩小"><i class="fa-solid fa-minus"></i></button>
+                <button type="button" @click="resetGraphViewTransform()" class="w-10 h-10 glass rounded-xl flex items-center justify-center hover:text-hotpot-gold transition-colors" title="重置平移与缩放"><i class="fa-solid fa-expand"></i></button>
+            </div>
+        </div>
+
+        <!-- 右侧详情面板 (Fixed) -->
+        <aside x-show="showDetail" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" class="w-96 glass h-full z-40 flex flex-col border-l border-hotpot-gold/20 shadow-[-10px_0_30px_rgba(0,0,0,0.5)]">
+            <div class="relative h-48 overflow-hidden">
+                <img x-show="selectedEntity?.type === 'FOOD'" src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=600" class="w-full h-full object-cover opacity-60" alt="">
+                <div x-show="selectedEntity && selectedEntity.type !== 'FOOD'" class="w-full h-full opacity-90 bg-gradient-to-br from-hotpot-dark via-hotpot-red/30 to-hotpot-gold/20"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-hotpot-dark to-transparent"></div>
+                <button @click="showDetail = false" class="absolute top-4 right-4 w-8 h-8 bg-black/40 hover:bg-black/60 rounded-full flex items-center justify-center text-white transition-all">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="absolute bottom-4 left-6">
+                    <span :class="selectedEntity?.type === 'FOOD' ? 'bg-hotpot-red' : 'bg-hotpot-gold'" class="text-[10px] px-2 py-0.5 rounded uppercase font-bold mb-2 inline-block" x-text="selectedEntity?.type"></span>
+                    <h2 class="serif text-3xl font-bold" x-text="selectedEntity?.label"></h2>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto no-scrollbar p-6 space-y-8">
+                <!-- 摘要（Neo4j 节点 desc） -->
+                <div class="text-sm text-gray-300 leading-relaxed border-l-2 border-hotpot-gold/50 pl-4 min-h-[3rem]" x-text="selectedEntity?.desc ? ('「' + selectedEntity.desc + '」') : '暂无简介'"></div>
+
+                <!-- 核心操作 -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" @click="expand1Hop()" class="bg-hotpot-red hover:bg-red-700 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-expand mr-1"></i> 扩展一阶</button>
+                    <button type="button" @click="openEncyclopediaStub()" class="bg-white/5 hover:bg-white/10 py-2 rounded-xl text-xs font-bold transition-all"><i class="fa-solid fa-book-open mr-1"></i> 百科检索</button>
+                </div>
+                <a :href="'https://www.baidu.com/s?wd=' + encodeURIComponent((selectedEntity?.label || '') + ' 火锅 视频')" target="_blank" rel="noopener noreferrer"
+                   class="block text-center py-2 rounded-xl text-xs font-bold border border-hotpot-gold/30 text-hotpot-gold hover:bg-hotpot-gold/10 transition-all">
+                    <i class="fa-solid fa-clapperboard mr-1"></i> 相关视频（外链检索）
+                </a>
+
+                <!-- 直接关联（来自当前子图 edges） -->
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-[10px] text-gray-500 mb-4 font-bold uppercase tracking-widest">直接关联</h4>
+                        <template x-if="selectedEntity && relationsFor(selectedEntity).length === 0">
+                            <p class="text-xs text-gray-500">当前节点在子图中无连线，可点「扩展一阶」或切换故事中心。</p>
+                        </template>
+                        <div class="space-y-3">
+                            <template x-for="row in relationsFor(selectedEntity)" :key="row.key">
+                                <div @click="navigateToNeighbor(row.other)"
+                                     class="flex items-center justify-between p-3 bg-white/5 rounded-xl group hover:bg-white/10 cursor-pointer transition-all">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold"
+                                             :class="row.other?.type === 'LOCATION' ? 'bg-green-500/20 text-green-400' : (row.other?.type === 'RESTAURANT' ? 'bg-blue-500/20 text-blue-400' : (row.other?.type === 'TECHNIQUE' ? 'bg-orange-500/20 text-orange-400' : (row.other?.type === 'FIGURE' ? 'bg-purple-500/20 text-purple-300' : 'bg-hotpot-red/20 text-hotpot-red')))"
+                                             x-text="(row.other?.label || '?').slice(0,1)"></div>
+                                        <div class="text-xs">
+                                            <p class="font-bold" x-text="row.other?.label || '—'"></p>
+                                            <p class="text-[10px] text-gray-500" x-text="row.relType + (row.weight != null ? ' · weight ' + row.weight : '')"></p>
+                                        </div>
+                                    </div>
+                                    <i class="fa-solid fa-chevron-right text-[10px] text-gray-600 group-hover:text-hotpot-gold"></i>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 路径入口 -->
+                <div class="pt-6 border-t border-white/10">
+                    <div class="flex space-x-2">
+                        <button type="button" @click="setPathSourceFromSelection(); mode = 'path'"
+                                class="flex-1 py-2 border border-hotpot-gold/30 rounded-lg text-[10px] font-bold hover:bg-hotpot-gold/10 transition-all">设为路径起点</button>
+                        <button type="button" @click="setPathTargetFromSelection(); mode = 'path'"
+                                class="flex-1 py-2 border border-hotpot-gold/30 rounded-lg text-[10px] font-bold hover:bg-hotpot-gold/10 transition-all">设为路径终点</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- 移动端适配说明 (浮动按钮等) -->
+    <div class="md:hidden fixed bottom-6 right-6 z-50 flex flex-col space-y-4">
+        <button @click="showFilters = !showFilters" class="w-12 h-12 bg-hotpot-gold text-hotpot-dark rounded-full shadow-2xl flex items-center justify-center">
+            <i class="fa-solid fa-filter"></i>
+        </button>
+    </div>
+
+</body>
+</html>

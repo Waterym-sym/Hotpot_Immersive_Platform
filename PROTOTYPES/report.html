@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生成探索报告 - 成都火锅文化平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.13.5/dist/cdn.min.js"></script>
+    <script src="js/playSpecStore.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-canvas': '#0F0F0F',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .glass { background: rgba(26, 26, 26, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(212, 162, 77, 0.2); }
+        .canvas-grid { background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 30px 30px; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-hotpot-canvas text-white min-h-screen canvas-grid" x-data="{ row: null, msg: '' }">
+    <nav class="fixed top-0 w-full z-50 h-16 bg-hotpot-dark/90 border-b border-hotpot-gold/20 flex items-center justify-between px-4 md:px-6">
+        <div class="flex items-center gap-3 md:gap-4 min-w-0">
+            <a href="profile.html" class="flex items-center gap-2 shrink-0 group" title="返回个人中心">
+                <div class="w-8 h-8 bg-hotpot-red rounded-full flex items-center justify-center group-hover:ring-2 ring-hotpot-gold/40 transition-all">
+                    <i class="fa-solid fa-arrow-left text-white text-xs"></i>
+                </div>
+                <div class="min-w-0">
+                    <span class="serif font-bold tracking-wider text-sm md:text-base block truncate">探索报告</span>
+                    <span class="text-[10px] text-gray-500 hidden sm:block">生成分享 · 本地快照</span>
+                </div>
+            </a>
+            <div class="h-8 w-px bg-white/10 shrink-0 hidden md:block"></div>
+            <a href="graph-explorer.html" class="text-xs text-gray-400 hover:text-hotpot-gold hidden lg:inline whitespace-nowrap">图谱探索</a>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="graph-explorer.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold" title="图谱探索"><i class="fa-solid fa-diagram-project text-sm"></i></a>
+            <a href="index.html" class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-400 hover:text-hotpot-gold" title="首页"><i class="fa-solid fa-house text-sm"></i></a>
+        </div>
+    </nav>
+
+    <div class="flex flex-col lg:flex-row w-full min-h-screen pt-16">
+        <div class="lg:hidden flex gap-2 overflow-x-auto no-scrollbar px-4 py-2.5 border-b border-hotpot-gold/20 bg-hotpot-dark/85 backdrop-blur-md shrink-0 items-center text-[11px] font-bold">
+            <a href="graph-explorer.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">图谱</a>
+            <a href="diy-base.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">DIY</a>
+            <a href="cook-timer.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">涮煮</a>
+            <a href="quiz.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">问答</a>
+            <span class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-hotpot-gold text-hotpot-dark">报告</span>
+            <a href="profile.html" class="whitespace-nowrap px-3 py-1.5 rounded-lg bg-white/5 text-gray-300 hover:text-hotpot-gold">我的</a>
+        </div>
+
+        <aside class="hidden lg:flex w-72 shrink-0 flex-col border-r border-hotpot-gold/20 glass sticky top-16 h-[calc(100vh-4rem)] overflow-y-auto no-scrollbar p-6 gap-6">
+            <div>
+                <h2 class="text-[10px] text-hotpot-gold uppercase tracking-widest font-bold mb-4">报告包含</h2>
+                <ul class="text-xs text-gray-400 space-y-2 list-disc list-inside leading-relaxed">
+                    <li>图谱节点访问（去重统计）</li>
+                    <li>路径探索记录摘要</li>
+                    <li>问答场次与高分</li>
+                    <li>已保存的 DIY 配方标题</li>
+                </ul>
+            </div>
+            <div>
+                <h3 class="text-[10px] text-gray-400 uppercase tracking-widest font-bold mb-3">玩法导航</h3>
+                <nav class="space-y-1 text-sm">
+                    <a href="diy-base.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-sliders w-4 text-center"></i> 底料 DIY</a>
+                    <a href="cook-timer.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-stopwatch w-4 text-center"></i> 涮煮助手</a>
+                    <a href="quiz.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-solid fa-circle-question w-4 text-center"></i> 知识问答</a>
+                    <a href="report.html" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-hotpot-gold/15 text-hotpot-gold border border-hotpot-gold/35"><i class="fa-solid fa-file-lines w-4 text-center"></i> 探索报告</a>
+                    <a href="profile.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold"><i class="fa-regular fa-user w-4 text-center"></i> 个人中心</a>
+                    <a href="graph-explorer.html" class="flex items-center gap-2 px-3 py-2 rounded-xl text-gray-300 hover:bg-white/5 hover:text-hotpot-gold mt-3 pt-3 border-t border-white/10"><i class="fa-solid fa-diagram-project w-4 text-center"></i> 图谱探索</a>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="flex-1 min-w-0 px-4 md:px-8 py-8 lg:py-12 flex flex-col items-center lg:items-start">
+            <div class="w-full max-w-lg space-y-6">
+                <header class="text-center lg:text-left">
+                    <p class="text-[10px] text-hotpot-gold uppercase tracking-widest font-bold mb-2">互动玩法</p>
+                    <h1 class="serif text-2xl md:text-3xl font-bold text-white">生成探索报告</h1>
+                    <p class="text-sm text-gray-400 mt-3 leading-relaxed">聚合本地玩法与图谱访问数据，生成可分享页面（MVP：<strong class="text-hotpot-gold">本地存储</strong> + 链接）。</p>
+                </header>
+                <div class="flex flex-col items-center lg:items-stretch gap-4">
+                    <button type="button" @click="row = hotpotPlaySpecStore.createReport(); msg='已生成'" class="w-full sm:w-auto px-8 py-3 bg-hotpot-red rounded-xl font-bold shadow-lg shadow-hotpot-red/20 hover:bg-red-700 transition-colors">一键生成报告</button>
+                    <template x-if="row">
+                        <div class="text-left glass rounded-2xl p-6 space-y-3 text-sm border-hotpot-gold/35 w-full">
+                            <p class="text-hotpot-gold font-bold serif">报告已保存</p>
+                            <p class="break-all text-gray-300">链接：<a :href="'report-view.html?id=' + encodeURIComponent(row.id)" class="text-hotpot-gold underline" x-text="'report-view.html?id=' + row.id"></a></p>
+                            <button type="button" class="w-full py-2 bg-white/10 hover:bg-white/15 border border-white/10 rounded-lg text-xs transition-colors" @click="navigator.clipboard.writeText(row.shareUrl || (location.href.replace(/[^/]*$/, '') + 'report-view.html?id=' + row.id)).then(()=>msg='已复制链接')">复制链接</button>
+                            <a :href="'report-view.html?id=' + encodeURIComponent(row.id)" class="block text-center py-2.5 bg-hotpot-gold text-hotpot-dark rounded-lg font-bold text-sm hover:brightness-110 transition-all">打开报告页</a>
+                        </div>
+                    </template>
+                    <p x-show="msg" class="text-green-400 text-sm w-full text-center lg:text-left" x-text="msg"></p>
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

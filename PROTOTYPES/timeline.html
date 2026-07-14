@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>火锅史记 - 成都火锅文化数字展示与体验平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-light': '#F5F5F5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .timeline-line::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(to bottom, transparent, #BC2424, #D4A24D, transparent);
+        }
+        @media (max-width: 768px) {
+            .timeline-line::before { left: 20px; transform: none; }
+        }
+    </style>
+</head>
+<body class="bg-hotpot-light text-hotpot-dark" x-data="{ viewMode: 'vertical' }">
+
+    <!-- 导航栏 -->
+    <nav class="fixed w-full z-50 bg-hotpot-dark/90 text-white border-b border-hotpot-gold/30">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-hotpot-red rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-fire text-white"></i>
+                    </div>
+                    <span class="serif text-xl font-bold tracking-wider">成都火锅文化</span>
+                </a>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="hover:text-hotpot-gold">首页</a>
+                <a href="encyclopedia-list.html" class="hover:text-hotpot-gold">百科</a>
+                <a href="timeline.html" class="text-hotpot-gold border-b-2 border-hotpot-gold pb-1">火锅史记</a>
+                <a href="traceability.html" class="hover:text-hotpot-gold">食材溯源</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="bg-white/10 rounded-full p-1 flex">
+                    <button @click="viewMode = 'vertical'" :class="viewMode === 'vertical' ? 'bg-hotpot-gold text-hotpot-dark' : 'text-gray-400'" class="w-8 h-8 rounded-full transition-all flex items-center justify-center">
+                        <i class="fa-solid fa-arrows-up-down"></i>
+                    </button>
+                    <button @click="viewMode = 'horizontal'" :class="viewMode === 'horizontal' ? 'bg-hotpot-gold text-hotpot-dark' : 'text-gray-400'" class="w-8 h-8 rounded-full transition-all flex items-center justify-center">
+                        <i class="fa-solid fa-arrows-left-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 头部 -->
+    <header class="pt-32 pb-16 bg-hotpot-dark text-white text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/ancient-pavilion.png')]"></div>
+        <div class="container mx-auto px-4 relative z-10">
+            <h1 class="serif text-5xl font-bold mb-4 tracking-widest">火锅史记</h1>
+            <p class="text-hotpot-gold italic">“一锅沸腾百年，见证川西风云”</p>
+        </div>
+    </header>
+
+    <!-- 时间轴快速导航 (Sticky) -->
+    <div class="sticky top-16 bg-white/80 backdrop-blur shadow-sm z-40 py-4 overflow-x-auto">
+        <div class="container mx-auto px-4 flex justify-center space-x-8 min-w-max">
+            <a href="#qing" class="text-sm font-bold hover:text-hotpot-red transition-colors">清末起源</a>
+            <a href="#minguo" class="text-sm font-bold hover:text-hotpot-red transition-colors">民国繁荣</a>
+            <a href="#80s" class="text-sm font-bold hover:text-hotpot-red transition-colors">80年代变革</a>
+            <a href="#today" class="text-sm font-bold hover:text-hotpot-red transition-colors">当代文化</a>
+        </div>
+    </div>
+
+    <main class="container mx-auto px-4 py-20 relative">
+        <!-- 纵向视图 -->
+        <div x-show="viewMode === 'vertical'" class="timeline-line relative max-w-5xl mx-auto">
+            
+            <!-- 事件 1: 清末 -->
+            <div id="qing" class="relative mb-24 md:flex items-center justify-between w-full group" x-data="{ expanded: false }">
+                <div class="hidden md:block w-[45%]"></div>
+                <div class="absolute left-0 md:left-1/2 -translate-x-1/2 w-12 h-12 bg-white border-4 border-hotpot-red rounded-full flex items-center justify-center z-10 group-hover:scale-125 transition-transform">
+                    <i class="fa-solid fa-water text-hotpot-red"></i>
+                </div>
+                <div class="ml-12 md:ml-0 md:w-[45%] bg-white p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all border-t-4 border-hotpot-red">
+                    <span class="text-hotpot-red font-bold text-sm mb-2 block">1910s · 清末民初</span>
+                    <h3 class="serif text-2xl font-bold mb-4">码头火锅的兴起</h3>
+                    <p class="text-gray-600 mb-6">在九眼桥与猛追湾码头，纤夫们捡拾牛杂，配以辛辣汤底，开启了最初的草根盛宴。</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-[10px] bg-gray-100 px-2 py-1 rounded">起源地: 九眼桥</span>
+                        <span class="text-[10px] bg-gray-100 px-2 py-1 rounded">关键食材: 毛肚</span>
+                    </div>
+                    <div x-show="expanded" x-collapse.duration.500ms class="mt-4 pt-4 border-t border-gray-200">
+                        <p class="text-gray-700">详细内容：清末民初，成都码头工人生活艰辛，为填饱肚子，他们将废弃的牛内脏清洗干净，搭配麻辣调料，在江边支起炉灶，就地煮食。这种简陋而热烈的吃法，逐渐形成了火锅的雏形，并因其独特的风味和经济实惠，迅速在底层民众中流行开来。</p>
+                        <div class="flex space-x-4 mt-4">
+                            <button class="text-hotpot-gold hover:underline"><i class="fa-solid fa-image mr-1"></i>查看图片</button>
+                            <button class="text-hotpot-gold hover:underline"><i class="fa-solid fa-video mr-1"></i>观看视频</button>
+                        </div>
+                    </div>
+                    <button @click="expanded = !expanded" class="mt-4 text-hotpot-red hover:underline text-sm">
+                        <span x-text="expanded ? '收起详情' : '展开详情'"></span> <i class="fa-solid" :class="expanded ? 'fa-angle-up' : 'fa-angle-down'"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 事件 2: 民国 (右侧) -->
+            <div id="minguo" class="relative mb-24 md:flex flex-row-reverse items-center justify-between w-full group" x-data="{ expanded: false }">
+                <div class="hidden md:block w-[45%]"></div>
+                <div class="absolute left-0 md:left-1/2 -translate-x-1/2 w-12 h-12 bg-white border-4 border-hotpot-gold rounded-full flex items-center justify-center z-10 group-hover:scale-125 transition-transform">
+                    <i class="fa-solid fa-shop text-hotpot-gold"></i>
+                </div>
+                <div class="ml-12 md:ml-0 md:w-[45%] bg-white p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all border-t-4 border-hotpot-gold text-right md:text-left">
+                    <span class="text-hotpot-gold font-bold text-sm mb-2 block">1930s · 民国黄金期</span>
+                    <h3 class="serif text-2xl font-bold mb-4">入店化与精致化</h3>
+                    <p class="text-gray-600 mb-6">火锅从地摊走入茶社与酒楼，名流雅士开始在包间内享用，底料配方开始秘密传承。</p>
+                    <div class="flex flex-wrap gap-2 justify-end md:justify-start">
+                        <span class="text-[10px] bg-gray-100 px-2 py-1 rounded">老字号: 皇城老妈</span>
+                        <span class="text-[10px] bg-gray-100 px-2 py-1 rounded">技艺: 炒料配方</span>
+                    </div>
+                    <div x-show="expanded" x-collapse.duration.500ms class="mt-4 pt-4 border-t border-gray-200">
+                        <p class="text-gray-700">详细内容：民国时期，随着社会经济的发展和消费水平的提高，火锅逐渐从街头巷尾的小吃登堂入室，进入了专门的火锅店和高档酒楼。此时，火锅的制作工艺和食材选择也更加讲究，底料配方成为各家店铺的独门秘籍，火锅文化开始向精致化方向发展，吸引了更多社会阶层的人群。</p>
+                        <div class="flex space-x-4 mt-4">
+                            <button class="text-hotpot-gold hover:underline"><i class="fa-solid fa-image mr-1"></i>查看图片</button>
+                            <button class="text-hotpot-gold hover:underline"><i class="fa-solid fa-video mr-1"></i>观看视频</button>
+                        </div>
+                    </div>
+                    <button @click="expanded = !expanded" class="mt-4 text-hotpot-red hover:underline text-sm">
+                        <span x-text="expanded ? '收起详情' : '展开详情'"></span> <i class="fa-solid" :class="expanded ? 'fa-angle-up' : 'fa-angle-down'"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 事件 3: 80s (左侧) -->
+            <div id="80s" class="relative mb-24 md:flex items-center justify-between w-full group" x-data="{ expanded: false }">
+                <div class="hidden md:block w-[45%]"></div>
+                <div class="absolute left-0 md:left-1/2 -translate-x-1/2 w-12 h-12 bg-white border-4 border-hotpot-red rounded-full flex items-center justify-center z-10 group-hover:scale-125 transition-transform">
+                    <i class="fa-solid fa-fire-burner text-hotpot-red"></i>
+                </div>
+                <div class="ml-12 md:ml-0 md:w-[45%] bg-white p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all border-t-4 border-hotpot-red">
+                    <span class="text-hotpot-red font-bold text-sm mb-2 block">1980s · 改革开放</span>
+                    <h3 class="serif text-2xl font-bold mb-4">百锅争艳的成都</h3>
+                    <p class="text-gray-600 mb-6">随着私营经济放开，成都街头出现了“三步一锅”的盛况，形成了独有的成都火锅风格。</p>
+                    <div x-show="expanded" x-collapse.duration.500ms class="mt-4 pt-4 border-t border-gray-200">
+                        <p class="text-gray-700">详细内容：改革开放后，成都火锅迎来了爆发式增长。市场经济的活力激发了火锅行业的创新，各种风味、不同特色的火锅店如雨后春笋般涌现，形成了“百锅争艳”的繁荣景象。清油火锅、串串香等多种形式的火锅也在此阶段得到发展，丰富了成都火锅的内涵。</p>
+                        <div class="flex space-x-4 mt-4">
+                            <button class="text-hotpot-gold hover:underline"><i class="fa-solid fa-image mr-1"></i>查看图片</button>
+                            <button class="text-hotpot-gold hover:underline"><i class="fa-solid fa-video mr-1"></i>观看视频</button>
+                        </div>
+                    </div>
+                    <button @click="expanded = !expanded" class="mt-4 text-hotpot-red hover:underline text-sm">
+                        <span x-text="expanded ? '收起详情' : '展开详情'"></span> <i class="fa-solid" :class="expanded ? 'fa-angle-up' : 'fa-angle-down'"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 事件 4: 当代 -->
+            <div id="today" class="relative mb-24 md:flex flex-row-reverse items-center justify-between w-full group" x-data="{ expanded: false }">
+                <div class="hidden md:block w-[45%]"></div>
+                <div class="absolute left-0 md:left-1/2 -translate-x-1/2 w-12 h-12 bg-white border-4 border-hotpot-gold rounded-full flex items-center justify-center z-10 group-hover:scale-125 transition-transform">
+                    <i class="fa-solid fa-earth-asia text-hotpot-gold"></i>
+                </div>
+                <div class="ml-12 md:ml-0 md:w-[45%] bg-white p-8 rounded-2xl shadow-xl hover:shadow-2xl transition-all border-t-4 border-hotpot-gold">
+                    <span class="text-hotpot-gold font-bold text-sm mb-2 block">2020s · 数字化与出海</span>
+                    <h3 class="serif text-2xl font-bold mb-4">数字文化新名片</h3>
+                    <p class="text-gray-600 mb-6">成都火锅走向世界，并结合数字化手段，如知识图谱，向全球传播火锅文化。</p>
+                    <div x-show="expanded" x-collapse.duration.500ms class="mt-4 pt-4 border-t border-gray-200">
+                        <p class="text-gray-700">详细内容：进入21世纪，成都火锅不仅在国内持续繁荣，更作为中华美食的代表走向国际。随着互联网和数字技术的发展，火锅文化也搭上了数字化的快车，通过线上平台、社交媒体、知识图谱等多种形式，向全球用户展示其深厚的文化底蕴和独特魅力，成为成都乃至中国的一张靓丽文化名片。</p>
+                        <div class="flex space-x-4 mt-4">
+                            <button class="text-hotpot-gold hover:underline"><i class="fa-solid fa-image mr-1"></i>查看图片</button>
+                            <button class="text-hotpot-gold hover:underline"><i class="fa-solid fa-video mr-1"></i>观看视频</button>
+                        </div>
+                    </div>
+                    <button @click="expanded = !expanded" class="mt-4 text-hotpot-red hover:underline text-sm">
+                        <span x-text="expanded ? '收起详情' : '展开详情'"></span> <i class="fa-solid" :class="expanded ? 'fa-angle-up' : 'fa-angle-down'"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- 横向视图 (Placeholder) -->
+        <div x-show="viewMode === 'horizontal'" class="h-[60vh] flex items-center justify-center bg-white rounded-3xl shadow-inner border border-dashed border-gray-300">
+            <div class="text-center">
+                <i class="fa-solid fa-panorama text-6xl text-gray-200 mb-4"></i>
+                <p class="text-gray-400 font-bold">请使用宽屏浏览器体验横向沉浸式时间轴</p>
+                <button @click="viewMode = 'vertical'" class="mt-4 text-hotpot-red underline">返回纵向视图</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-black text-gray-500 py-12 border-t border-hotpot-gold/20">
+        <div class="container mx-auto px-4 text-center text-xs">
+            <p>&copy; 2026 成都火锅文化数字展示与体验平台. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

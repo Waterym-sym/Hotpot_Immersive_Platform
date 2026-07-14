@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册 - 成都火锅文化数字展示与体验平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="js/auth.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .bg-pattern { 
+            background-color: #1a1a1a;
+            background-image: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden" x-data="{
+        username: '',
+        password: '',
+        nickname: '',
+        phoneNumber: '',
+        loading: false,
+        error: '',
+        async handleRegister() {
+            this.loading = true;
+            this.error = '';
+            try {
+                await hotpotAuth.request('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ 
+                        username: this.username, 
+                        password: this.password,
+                        nickname: this.nickname,
+                        phoneNumber: this.phoneNumber
+                    })
+                });
+                alert('注册成功，请登录');
+                window.location.href = 'login.html';
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.loading = false;
+            }
+        }
+    }">
+        <div class="bg-hotpot-gold p-8 text-center text-hotpot-dark">
+            <div class="w-16 h-16 bg-hotpot-dark rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <i class="fa-solid fa-user-plus text-hotpot-gold text-2xl"></i>
+            </div>
+            <h1 class="serif text-2xl font-bold tracking-widest">加入我们</h1>
+            <p class="text-hotpot-dark/70 text-sm mt-2">创建账号，开启火锅文化深度体验</p>
+        </div>
+
+        <form class="p-8 space-y-4" @submit.prevent="handleRegister">
+            <div x-show="error" x-transition class="bg-red-50 text-red-500 p-3 rounded-lg text-sm flex items-center">
+                <i class="fa-solid fa-circle-exclamation mr-2"></i>
+                <span x-text="error"></span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">用户名</label>
+                <input type="text" x-model="username" required class="w-full bg-gray-50 border border-gray-100 rounded-xl py-2 px-4 focus:outline-none focus:border-hotpot-gold transition-all" placeholder="登录使用的账号">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">昵称</label>
+                <input type="text" x-model="nickname" required class="w-full bg-gray-50 border border-gray-100 rounded-xl py-2 px-4 focus:outline-none focus:border-hotpot-gold transition-all" placeholder="在平台显示的名称">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">手机号</label>
+                <input type="tel" x-model="phoneNumber" class="w-full bg-gray-50 border border-gray-100 rounded-xl py-2 px-4 focus:outline-none focus:border-hotpot-gold transition-all" placeholder="可选：用于找回密码">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">密码</label>
+                <input type="password" x-model="password" required class="w-full bg-gray-50 border border-gray-100 rounded-xl py-2 px-4 focus:outline-none focus:border-hotpot-gold transition-all" placeholder="请输入密码">
+            </div>
+
+            <div class="pt-4">
+                <button type="submit" :disabled="loading" class="w-full bg-hotpot-dark text-white py-4 rounded-xl font-bold shadow-xl hover:bg-gray-800 transition-all transform active:scale-95 flex items-center justify-center space-x-2">
+                    <template x-if="loading">
+                        <i class="fa-solid fa-circle-notch animate-spin"></i>
+                    </template>
+                    <span x-text="loading ? '注册中...' : '立即注册'"></span>
+                </button>
+            </div>
+
+            <div class="text-center text-sm text-gray-500">
+                已有账号？ <a href="login.html" class="text-hotpot-gold font-bold hover:underline">返回登录</a>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

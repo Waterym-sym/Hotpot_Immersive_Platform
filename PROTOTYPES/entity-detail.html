@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>毛肚 - 实体详情 - 成都火锅文化数字展示与体验平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-light': '#F5F5F5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .tab-active { border-bottom-color: #BC2424; color: #BC2424; }
+    </style>
+</head>
+<body class="bg-hotpot-light text-hotpot-dark" x-data="{ activeTab: 'intro' }">
+
+    <!-- 导航栏 -->
+    <nav class="fixed w-full z-50 bg-hotpot-dark/90 text-white border-b border-hotpot-gold/30">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-hotpot-red rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-fire text-white"></i>
+                    </div>
+                    <span class="serif text-xl font-bold tracking-wider">成都火锅文化</span>
+                </a>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="hover:text-hotpot-gold">首页</a>
+                <a href="encyclopedia-list.html" class="hover:text-hotpot-gold">百科</a>
+                <a href="timeline.html" class="hover:text-hotpot-gold">火锅史记</a>
+                <a href="traceability.html" class="hover:text-hotpot-gold">食材溯源</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="hover:text-hotpot-gold"><i class="fa-solid fa-share-nodes"></i></button>
+                <button class="hover:text-hotpot-gold"><i class="fa-regular fa-star"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 顶部摘要区 -->
+    <header class="pt-24 pb-12 bg-white shadow-sm">
+        <div class="container mx-auto px-4">
+            <!-- 面包屑 -->
+            <nav class="text-xs text-gray-400 mb-6">
+                <a href="index.html" class="hover:text-hotpot-red">首页</a> &gt; 
+                <a href="encyclopedia-list.html" class="hover:text-hotpot-red">百科</a> &gt; 
+                <a href="#" class="hover:text-hotpot-red">食材列表</a> &gt; 
+                <span class="text-gray-600">毛肚</span>
+            </nav>
+
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="w-full lg:w-1/3 aspect-video lg:aspect-square rounded-2xl overflow-hidden shadow-2xl">
+                    <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover" alt="毛肚">
+                </div>
+                <div class="w-full lg:w-2/3">
+                    <div class="flex flex-wrap gap-2 mb-4">
+                        <span class="bg-hotpot-red/10 text-hotpot-red px-3 py-1 rounded-full text-xs font-bold">核心食材</span>
+                        <span class="bg-hotpot-gold/10 text-hotpot-gold px-3 py-1 rounded-full text-xs font-bold">非遗关联</span>
+                    </div>
+                    <h1 class="serif text-5xl font-bold mb-4">毛肚 <span class="text-2xl text-gray-400 font-normal ml-2">(Omasum / 牛百叶)</span></h1>
+                    <p class="serif italic text-xl text-hotpot-red mb-6">“无毛肚，不火锅。它是成都火锅灵魂的敲门砖。”</p>
+                    <p class="text-gray-600 leading-relaxed mb-8 max-w-2xl">
+                        毛肚是牛的重瓣胃，因其表面布满突起状如细毛而得名。在成都火锅中，毛肚不仅是口感的极致体现，更承载了清末民初码头文化的历史印记。
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <button class="bg-hotpot-red text-white px-8 py-3 rounded-full font-bold shadow-lg hover:bg-red-700 transition-all">
+                            <i class="fa-solid fa-circle-play mr-2"></i> 听语音解说
+                        </button>
+                        <a href="#" class="border border-hotpot-gold text-hotpot-gold px-8 py-3 rounded-full font-bold hover:bg-hotpot-gold hover:text-white transition-all">
+                            <i class="fa-solid fa-diagram-project mr-2"></i> 在图谱中查看
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 内容主体 Tab -->
+    <main class="container mx-auto px-4 py-12">
+        <div class="flex flex-col lg:flex-row gap-12">
+            <!-- 左侧内容区 -->
+            <div class="lg:w-3/4">
+                <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+                    <!-- Tab 导航 -->
+                    <div class="flex border-b overflow-x-auto whitespace-nowrap bg-gray-50">
+                        <button @click="activeTab = 'intro'" :class="activeTab === 'intro' ? 'tab-active' : 'text-gray-500'" class="px-8 py-4 font-bold border-b-4 border-transparent transition-all">简介</button>
+                        <button @click="activeTab = 'history'" :class="activeTab === 'history' ? 'tab-active' : 'text-gray-500'" class="px-8 py-4 font-bold border-b-4 border-transparent transition-all">历史与演变</button>
+                        <button @click="activeTab = 'technique'" :class="activeTab === 'technique' ? 'tab-active' : 'text-gray-500'" class="px-8 py-4 font-bold border-b-4 border-transparent transition-all">文化与技艺</button>
+                        <button @click="activeTab = 'trace'" :class="activeTab === 'trace' ? 'tab-active' : 'text-gray-500'" class="px-8 py-4 font-bold border-b-4 border-transparent transition-all">食材溯源</button>
+                        <button @click="activeTab = 'media'" :class="activeTab === 'media' ? 'tab-active' : 'text-gray-500'" class="px-8 py-4 font-bold border-b-4 border-transparent transition-all">相关多媒体</button>
+                    </div>
+
+                    <!-- Tab 内容 -->
+                    <div class="p-8 lg:p-12">
+                        <!-- 简介 -->
+                        <div x-show="activeTab === 'intro'" class="prose prose-lg max-w-none">
+                            <h3 class="serif text-2xl font-bold mb-6 border-l-4 border-hotpot-red pl-4">起源故事</h3>
+                            <p class="mb-6">毛肚作为火锅菜品的起源可追溯至清末民初的重庆与成都码头。当时，宰房街的屠宰场将牛副产品弃之不用，码头纤夫将其捡回，洗净后切碎放入辛辣滚烫的卤汁中煮食，意外发现其口感爽脆异常...</p>
+                            <h3 class="serif text-2xl font-bold mb-6 border-l-4 border-hotpot-red pl-4">基本特征</h3>
+                            <ul class="list-disc pl-6 space-y-4">
+                                <li><strong>外观：</strong> 颗粒饱满，呈天然灰黑色或浅褐色（避免挑选过白的，可能经过化学漂白）。</li>
+                                <li><strong>手感：</strong> 摸起来有弹性，叶片厚实，刺头挺拔。</li>
+                                <li><strong>口感：</strong> 极致的脆爽，咀嚼时有明显的弹性反馈。</li>
+                            </ul>
+                        </div>
+
+                        <!-- 历史与演变 -->
+                        <div x-show="activeTab === 'history'" class="space-y-8">
+                            <div class="flex items-start gap-6 relative">
+                                <div class="w-1 bg-hotpot-red/20 absolute left-[1.15rem] top-8 bottom-0"></div>
+                                <div class="w-10 h-10 rounded-full bg-hotpot-red text-white flex items-center justify-center relative z-10 shrink-0">1910</div>
+                                <div>
+                                    <h4 class="font-bold text-xl mb-2">码头文化的诞生</h4>
+                                    <p class="text-gray-600">纤夫们开始在九眼桥码头附近将毛肚入汤涮煮，形成了火锅的雏形。</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-6 relative">
+                                <div class="w-1 bg-hotpot-red/20 absolute left-[1.15rem] top-8 bottom-0"></div>
+                                <div class="w-10 h-10 rounded-full bg-hotpot-gold text-white flex items-center justify-center relative z-10 shrink-0">1980</div>
+                                <div>
+                                    <h4 class="font-bold text-xl mb-2">进入品牌化时代</h4>
+                                    <p class="text-gray-600">随着成都火锅老字号的崛起，毛肚被正式列为“火锅三宝”之首。</p>
+                                </div>
+                            </div>
+                            <div class="mt-10 text-center">
+                                <a href="timeline.html" class="inline-block bg-hotpot-dark text-white px-8 py-3 rounded-full text-sm font-bold">在火锅史记中查看完整时间线</a>
+                            </div>
+                        </div>
+
+                        <!-- 文化与技艺 -->
+                        <div x-show="activeTab === 'technique'" class="space-y-12">
+                            <div class="bg-hotpot-light p-8 rounded-xl border-l-8 border-hotpot-red">
+                                <h4 class="serif text-2xl font-bold mb-4">“七上八下”涮烫法</h4>
+                                <p class="mb-6">这不仅是数字，更是一门精确的烹饪艺术。夹住毛肚，在沸腾的红汤中上下起伏共 15 次，时间控制在 8-10 秒。此时的毛肚微微蜷缩，吸收了足量的牛油香气，口感最为脆爽。</p>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    <div class="text-center">
+                                        <div class="w-12 h-12 rounded-full border-2 border-hotpot-red flex items-center justify-center mx-auto mb-2 text-hotpot-red font-bold">1</div>
+                                        <span class="text-xs">夹取叶片</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="w-12 h-12 rounded-full border-2 border-hotpot-red flex items-center justify-center mx-auto mb-2 text-hotpot-red font-bold">2</div>
+                                        <span class="text-xs">完全没入汤中</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="w-12 h-12 rounded-full border-2 border-hotpot-red flex items-center justify-center mx-auto mb-2 text-hotpot-red font-bold">3</div>
+                                        <span class="text-xs">提起离水</span>
+                                    </div>
+                                    <div class="text-center">
+                                        <div class="w-12 h-12 rounded-full border-2 border-hotpot-red flex items-center justify-center mx-auto mb-2 text-hotpot-red font-bold">4</div>
+                                        <span class="text-xs">循环操作</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 食材溯源 -->
+                        <div x-show="activeTab === 'trace'" class="text-center py-12">
+                            <i class="fa-solid fa-map-location-dot text-6xl text-hotpot-gold mb-6 opacity-50"></i>
+                            <h4 class="text-2xl font-bold mb-4">正在连接全球溯源地图</h4>
+                            <p class="text-gray-500 mb-8">我们将带你从雅安的高山牧场，一路追踪到成都的餐桌。</p>
+                            <a href="traceability.html" class="inline-block bg-hotpot-red text-white px-10 py-4 rounded-full font-bold shadow-xl">进入溯源专题</a>
+                        </div>
+                        <!-- 相关多媒体 -->
+                        <div x-show="activeTab === 'media'" class="space-y-12">
+                            <h3 class="serif text-2xl font-bold mb-6 border-l-4 border-hotpot-red pl-4">图片画廊</h3>
+                            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=400" alt="毛肚细节1" class="w-full h-32 object-cover rounded-lg shadow-md cursor-pointer hover:shadow-xl transition-all">
+                                <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=400" alt="毛肚细节2" class="w-full h-32 object-cover rounded-lg shadow-md cursor-pointer hover:shadow-xl transition-all">
+                                <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=400" alt="毛肚细节3" class="w-full h-32 object-cover rounded-lg shadow-md cursor-pointer hover:shadow-xl transition-all">
+                                <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=400" alt="毛肚细节4" class="w-full h-32 object-cover rounded-lg shadow-md cursor-pointer hover:shadow-xl transition-all">
+                            </div>
+
+                            <h3 class="serif text-2xl font-bold mb-6 border-l-4 border-hotpot-red pl-4">相关视频</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                                <div class="aspect-video bg-black rounded-lg overflow-hidden shadow-md">
+                                    <iframe class="w-full h-full" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                    <p class="text-center text-sm text-gray-600 mt-2">毛肚涮烫技巧演示</p>
+                                </div>
+                                <div class="aspect-video bg-black rounded-lg overflow-hidden shadow-md">
+                                    <iframe class="w-full h-full" src="https://www.youtube.com/embed/dQw4w9WgXcQ" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                    <p class="text-center text-sm text-gray-600 mt-2">非遗传承人谈毛肚文化</p>
+                                </div>
+                            </div>
+
+                            <h3 class="serif text-2xl font-bold mb-6 border-l-4 border-hotpot-red pl-4">语音解说</h3>
+                            <div class="bg-hotpot-light p-6 rounded-lg shadow-md flex items-center space-x-4">
+                                <button class="w-12 h-12 bg-hotpot-red text-white rounded-full flex items-center justify-center text-xl hover:bg-red-700 transition-colors">
+                                    <i class="fa-solid fa-play"></i>
+                                </button>
+                                <div>
+                                    <p class="font-bold">毛肚百科语音导览</p>
+                                    <audio controls class="w-full mt-2">
+                                        <source src="your_audio_file.mp3" type="audio/mpeg">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                    <p class="text-sm text-gray-500">点击播放，聆听毛肚的传奇故事。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧联动侧栏 -->
+            <aside class="lg:w-1/4 space-y-8">
+                <!-- 关联店铺 -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h3 class="font-bold text-lg mb-4 border-b pb-2">相关店铺</h3>
+                    <div class="space-y-4">
+                        <a href="#" class="flex items-center gap-3 group">
+                            <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=100" class="w-12 h-12 rounded-lg object-cover" alt="Shop">
+                            <div>
+                                <h5 class="font-bold text-sm group-hover:text-hotpot-red">皇城老妈 (总店)</h5>
+                                <p class="text-[10px] text-gray-400">招牌: 极品屠场毛肚</p>
+                            </div>
+                        </a>
+                        <a href="#" class="flex items-center gap-3 group">
+                            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&q=80&w=100" class="w-12 h-12 rounded-lg object-cover" alt="Shop">
+                            <div>
+                                <h5 class="font-bold text-sm group-hover:text-hotpot-red">蜀九香</h5>
+                                <p class="text-[10px] text-gray-400">推荐: 手撕鲜毛肚</p>
+                            </div>
+                        </a>
+                    </div>
+                    <button class="w-full mt-6 py-2 border border-hotpot-red text-hotpot-red rounded-lg text-sm font-bold hover:bg-hotpot-red hover:text-white transition-all">在地图中定位</button>
+                </div>
+
+                <!-- 知识图谱预览 -->
+                <div class="bg-hotpot-dark text-white rounded-2xl shadow-lg p-6 relative overflow-hidden">
+                    <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/graphy.png')]"></div>
+                    <div class="relative z-10">
+                        <h3 class="font-bold text-lg mb-4 text-hotpot-gold">关系网预览</h3>
+                        <div class="space-y-3 mb-6">
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-400">产地</span>
+                                <span class="text-white">雅安 / 阿坝</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-400">所属分类</span>
+                                <span class="text-white">荤菜 / 核心食材</span>
+                            </div>
+                            <div class="flex items-center justify-between text-xs">
+                                <span class="text-gray-400">非遗传承人</span>
+                                <span class="text-white">张三 (炒料技艺)</span>
+                            </div>
+                        </div>
+                        <button class="w-full py-3 bg-hotpot-red rounded-xl font-bold text-sm shadow-lg hover:bg-red-700">进入知识图谱探索</button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-black text-gray-500 py-12 mt-20 border-t border-hotpot-gold/20">
+        <div class="container mx-auto px-4 text-center text-xs">
+            <p>&copy; 2026 成都火锅文化数字展示与体验平台. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/playSpecStore.js"></script>
+    <script>
+        if (window.hotpotPlaySpecStore) {
+            const p = new URLSearchParams(location.search);
+            const name = p.get('name') || p.get('entity') || '毛肚';
+            hotpotPlaySpecStore.recordEncyclopediaOpen('百科-' + name);
+        }
+    </script>
+</body>
+</html>

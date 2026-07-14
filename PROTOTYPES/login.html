@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 成都火锅文化数字展示与体验平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="js/auth.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .bg-pattern { 
+            background-color: #1a1a1a;
+            background-image: url("https://www.transparenttextures.com/patterns/carbon-fibre.png");
+        }
+    </style>
+</head>
+<body class="bg-pattern min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden" x-data="{
+        username: '',
+        password: '',
+        loading: false,
+        error: '',
+        async handleLogin() {
+            this.loading = true;
+            this.error = '';
+            try {
+                const data = await hotpotAuth.request('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username: this.username, password: this.password })
+                });
+                hotpotAuth.saveAuth(data);
+                window.location.href = 'index.html';
+            } catch (e) {
+                this.error = e.message;
+            } finally {
+                this.loading = false;
+            }
+        }
+    }">
+        <div class="bg-hotpot-red p-8 text-center text-white">
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+                <i class="fa-solid fa-fire text-hotpot-red text-2xl"></i>
+            </div>
+            <h1 class="serif text-2xl font-bold tracking-widest">欢迎回来</h1>
+            <p class="text-white/70 text-sm mt-2">登录开启你的火锅文化探索之旅</p>
+        </div>
+
+        <form class="p-8 space-y-6" @submit.prevent="handleLogin">
+            <div x-show="error" x-transition class="bg-red-50 text-red-500 p-3 rounded-lg text-sm flex items-center">
+                <i class="fa-solid fa-circle-exclamation mr-2"></i>
+                <span x-text="error"></span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">用户名</label>
+                <div class="relative">
+                    <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                    <input type="text" x-model="username" required class="w-full bg-gray-50 border border-gray-100 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-hotpot-red transition-all" placeholder="请输入用户名">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">密码</label>
+                <div class="relative">
+                    <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-300"></i>
+                    <input type="password" x-model="password" required class="w-full bg-gray-50 border border-gray-100 rounded-xl py-3 pl-12 pr-4 focus:outline-none focus:border-hotpot-red transition-all" placeholder="请输入密码">
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between text-sm">
+                <label class="flex items-center text-gray-500 cursor-pointer">
+                    <input type="checkbox" class="accent-hotpot-red mr-2"> 记住我
+                </label>
+                <a href="#" class="text-hotpot-red hover:underline font-bold">忘记密码？</a>
+            </div>
+
+            <button type="submit" :disabled="loading" class="w-full bg-hotpot-red text-white py-4 rounded-xl font-bold shadow-xl hover:bg-red-700 transition-all transform active:scale-95 flex items-center justify-center space-x-2">
+                <template x-if="loading">
+                    <i class="fa-solid fa-circle-notch animate-spin"></i>
+                </template>
+                <span x-text="loading ? '登录中...' : '立即登录'"></span>
+            </button>
+
+            <div class="text-center text-sm text-gray-500">
+                还没有账号？ <a href="register.html" class="text-hotpot-red font-bold hover:underline">立即注册</a>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

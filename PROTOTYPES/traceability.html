@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>食材溯源 - 成都火锅文化数字展示与体验平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script type="text/javascript" src="https://webapi.amap.com/maps?v=1.4.15&key=0a27c20425f1c84c52a422e708c2639f"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'hotpot-red': '#BC2424',
+                        'hotpot-gold': '#D4A24D',
+                        'hotpot-dark': '#1A1A1A',
+                        'hotpot-light': '#F5F5F5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&display=swap');
+        body { font-family: 'Noto Sans SC', sans-serif; }
+        .serif { font-family: 'Noto Serif SC', serif; }
+        .flow-dot { position: relative; }
+        .flow-dot::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            width: 2px;
+            height: 2rem;
+            background: #D4A24D;
+            transform: translateX(-50%);
+        }
+        .flow-dot:last-child::after { display: none; }
+    </style>
+</head>
+<body class="bg-hotpot-light text-hotpot-dark" x-data="{ selectedFood: 'maodu' }">
+
+    <!-- 导航栏 -->
+    <nav class="fixed w-full z-50 bg-hotpot-dark/90 text-white border-b border-hotpot-gold/30">
+        <div class="container mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <a href="index.html" class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-hotpot-red rounded-full flex items-center justify-center">
+                        <i class="fa-solid fa-fire text-white"></i>
+                    </div>
+                    <span class="serif text-xl font-bold tracking-wider">成都火锅文化</span>
+                </a>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="index.html" class="hover:text-hotpot-gold">首页</a>
+                <a href="encyclopedia-list.html" class="hover:text-hotpot-gold">百科</a>
+                <a href="timeline.html" class="hover:text-hotpot-gold">火锅史记</a>
+                <a href="traceability.html" class="text-hotpot-gold border-b-2 border-hotpot-gold pb-1">食材溯源</a>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="bg-hotpot-red text-white px-4 py-2 rounded-full text-xs font-bold">登录/注册</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 头部选择器 -->
+    <header class="pt-32 pb-12 bg-white border-b">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div>
+                <h1 class="serif text-3xl font-bold mb-2">从产地到餐桌 / From Source to Table</h1>
+                <p class="text-gray-500">透明链路，探寻每一口鲜脆的源头</p>
+            </div>
+            <div class="flex items-center gap-4 bg-hotpot-light p-2 rounded-2xl shadow-inner w-full md:w-auto">
+                <span class="text-sm font-bold ml-4">选择食材:</span>
+                <select x-model="selectedFood" class="bg-white border border-gray-200 rounded-xl px-4 py-2 outline-none focus:border-hotpot-red text-sm font-bold">
+                    <option value="maodu">雅安 · 极品毛肚</option>
+                    <option value="huajiao">汉源 · 清香花椒</option>
+                    <option value="yak">阿坝 · 高原牦牛</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+            
+            <!-- 左侧/中间: 地图与流程 -->
+            <div class="lg:col-span-2 space-y-12">
+                <div class="mb-4 flex items-center gap-4">
+                    <input type="text" id="map-search" placeholder="搜索产地或店铺..." class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline">
+                    <select id="map-region-filter" class="block appearance-none bg-white border border-gray-400 hover:border-gray-500 px-4 py-2 pr-8 rounded shadow leading-tight focus:outline-none focus:shadow-outline">
+                        <option value="">所有区域</option>
+                        <option value="yaan">雅安</option>
+                        <option value="hanyuan">汉源</option>
+                        <option value="aba">阿坝</option>
+                    </select>
+                </div>
+                <!-- GIS 溯源地图模块 -->
+                <div id="traceability-map-container" class="relative aspect-video bg-gray-200 rounded-3xl overflow-hidden shadow-2xl border-4 border-white"></div>
+
+                <div class="absolute top-4 right-4 z-10" x-data="{ is3D: false }">
+                    <button @click="is3D = !is3D; toggle3DView(is3D)" class="bg-white text-hotpot-red px-4 py-2 rounded-full shadow-md hover:bg-gray-100 transition-colors text-sm">
+                        <span x-text="is3D ? '切换2D视图' : '切换3D视图'"></span>
+                    </button>
+                </div>
+
+                <script type="text/javascript">
+                    document.addEventListener('DOMContentLoaded', function() {
+                        var map = new AMap.Map('traceability-map-container', {
+                            zoom: 12, // Initial zoom level
+                            center: [104.06, 30.67], // Center of Chengdu (longitude, latitude)
+                            viewMode: '2D' // Default to 2D
+                        });
+
+                        // --- Data Definitions (Moved to top) ---
+                        var hotpotLocations = [
+                            { name: '雅安 · 极品毛肚产地', description: '气候湿润，水源充足，适合高品质牛只生长。', position: [102.99, 29.99], detailLink: 'entity-detail.html?id=maodu-yaan' },
+                            { name: '汉源 · 清香花椒产地', description: '高山日照充足，昼夜温差大，花椒麻味醇厚。', position: [102.83, 29.35], detailLink: 'entity-detail.html?id=huajiao-hanyuan' },
+                            { name: '阿坝 · 高原牦牛牧场', description: '纯天然草场放牧，肉质紧实，营养丰富。', position: [102.00, 31.90], detailLink: 'entity-detail.html?id=yak-aba' }
+                        ];
+
+                        var diliaoChaozhiData = [
+                            { name: '底料炒制工坊 A', position: [104.05, 30.68], description: '传统底料炒制技艺传承地。' },
+                            { name: '底料原料基地 B', position: [104.08, 30.70], description: '高品质辣椒、花椒种植基地。' }
+                        ];
+
+                        var xiangyouSuanlanData = [
+                            { name: '香油坊 C', position: [104.03, 30.65], description: '百年香油坊，古法压榨。' },
+                            { name: '蒜泥制作点 D', position: [104.07, 30.66], description: '新鲜蒜泥，秘制配方。' }
+                        ];
+
+                        var laozihhaoData = [
+                            { name: '老字号火锅店 E', position: [104.06, 30.67], description: '皇城老妈，味道醇厚。' },
+                            { name: '老字号火锅店 F', position: [104.04, 30.69], description: '小龙坎，麻辣鲜香。' }
+                        ];
+
+                        var hotpotRouteData = [
+                            [104.06, 30.67], // 起点：成都中心
+                            [104.05, 30.68], // 底料炒制工坊 A
+                            [104.03, 30.65], // 香油坊 C
+                            [104.06, 30.67]  // 终点：回到成都中心
+                        ];
+
+                        var culturalTopicMarkers = {};
+                        var routePolyline = null;
+                        // --- End Data Definitions ---
+
+
+                        // --- Function Definitions (Moved to top) ---
+                        function toggle3DView(enable3D) {
+                            if (enable3D) {
+                                map.setMapStyle('amap://styles/grey'); // Example 3D style
+                                map.setPitch(45); // Set pitch for 3D view
+                                map.setRotation(-35); // Set rotation for 3D view
+                                map.setViewMode('3D');
+                            } else {
+                                map.setMapStyle('amap://styles/normal'); // Revert to default 2D style
+                                map.setPitch(0); // Reset pitch
+                                map.setRotation(0); // Reset rotation
+                                map.setViewMode('2D');
+                            }
+                        }
+
+                        function createTopicMarkers(data, topicId) {
+                            var markers = [];
+                            data.forEach(function(item) {
+                                var marker = new AMap.Marker({
+                                    position: item.position,
+                                    map: map,
+                                    title: item.name,
+                                    extData: { topic: topicId } // Custom data to identify the topic
+                                });
+                                marker.on('click', function() {
+                                    var infoWindow = new AMap.InfoWindow({
+                                        content: `<div><h4>${item.name}</h4><p>${item.description}</p></div>`,
+                                        offset: new AMap.Pixel(0, -30)
+                                    });
+                                    infoWindow.open(map, marker.getPosition());
+                                });
+                                markers.push(marker);
+                            });
+                            return markers;
+                        }
+
+                        function toggleTopicLayer(topicId, isChecked) {
+                            if (culturalTopicMarkers[topicId]) { // Check if the topic markers exist
+                                culturalTopicMarkers[topicId].forEach(function(marker) {
+                                    marker.setVisible(isChecked);
+                                });
+                            }
+                        }
+                        // --- End Function Definitions ---
+
+
+                        // --- Map Initialization and Event Listeners ---
+                        // Initialize hotpot locations markers
+                        hotpotLocations.forEach(function(location) {
+                            var marker = new AMap.Marker({
+                                position: location.position,
+                                map: map,
+                                title: location.name
+                            });
+
+                            var infoWindowContent = `
+                                <div style="padding:7px 0px; width: 200px;">
+                                    <h4>${location.name}</h4>
+                                    <p style="font-size: 12px; color: #666; margin-top: 5px;">${location.description}</p>
+                                    <button onclick="window.location.href='${location.detailLink}'" style="color:#D4A24D; text-decoration:underline; margin-top:8px; display:block; background:none; border:none; cursor:pointer;">查看百科详情</button>
+                                </div>
+                            `;
+
+                            var infoWindow = new AMap.InfoWindow({
+                                content: infoWindowContent,
+                                offset: new AMap.Pixel(0, -30)
+                            });
+
+                            marker.on('click', function() {
+                                infoWindow.open(map, marker.getPosition());
+                            });
+                        });
+
+                        // Attach toggle3DView to the button within Alpine.js context
+                        window.toggle3DView = toggle3DView;
+
+                        // Store cultural topic markers by topic
+                        culturalTopicMarkers['diliaochaozhi'] = createTopicMarkers(diliaochaozhiData, 'diliaochaozhi');
+                        culturalTopicMarkers['xiangyousuanlan'] = createTopicMarkers(xiangyouSuanlanData, 'xiangyousuanlan');
+                        culturalTopicMarkers['laozihhao'] = createTopicMarkers(laozihhaoData, 'laozihhao');
+
+                        // Add event listeners for cultural topic checkboxes
+                        document.getElementById('layer-diliaochaozhi').addEventListener('change', function(e) {
+                            toggleTopicLayer('diliaochaozhi', e.target.checked);
+                        });
+                        document.getElementById('layer-xiangyousuanlan').addEventListener('change', function(e) {
+                            toggleTopicLayer('xiangyousuanlan', e.target.checked);
+                        });
+                        document.getElementById('layer-laozihhao').addEventListener('change', function(e) {
+                            toggleTopicLayer('laozihhao', e.target.checked);
+                        });
+
+                        // Event listener for Route Planning button
+                        document.getElementById('route-planning-button').addEventListener('click', function() {
+                            if (routePolyline) {
+                                map.remove(routePolyline); // Clear existing route
+                                routePolyline = null;
+                                this.textContent = '火锅文化一日游路线';
+                            } else {
+                                routePolyline = new AMap.Polyline({
+                                    path: hotpotRouteData,
+                                    strokeColor: "#BC2424", // Red color for the route
+                                    strokeWeight: 6,
+                                    strokeStyle: "solid",
+                                    lineJoin: "round"
+                                });
+                                map.add(routePolyline);
+                                map.setFitView(routePolyline); // Zoom to fit the route
+                                this.textContent = '清除火锅文化一日游路线';
+                            }
+                        });
+                    });
+                </script>
+
+                <!-- 溯源流程 -->
+                <div class="bg-white rounded-3xl shadow-xl p-8 lg:p-12">
+                    <h3 class="serif text-2xl font-bold mb-10 text-center">食材生命周期</h3>
+                    <div class="max-w-xl mx-auto space-y-12">
+                        <!-- 阶段 1 -->
+                        <div class="flex items-start gap-8 flow-dot">
+                            <div class="w-12 h-12 bg-hotpot-gold text-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                                <i class="fa-solid fa-cow"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">1. 原产地养殖</h4>
+                                <p class="text-gray-500 text-sm mt-1 leading-relaxed">在雅安海拔 1500 米以上的生态牧场，采用自然放养模式，确保食材源头纯净、高品质。</p>
+                            </div>
+                        </div>
+                        <!-- 阶段 2 -->
+                        <div class="flex items-start gap-8 flow-dot">
+                            <div class="w-12 h-12 bg-hotpot-gold text-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                                <i class="fa-solid fa-snowflake"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">2. 屠宰与冷链</h4>
+                                <p class="text-gray-500 text-sm mt-1 leading-relaxed">凌晨 2 点准时采集，采用 0-4℃ 全程冷链运输，2 小时内直达成都，锁住极致新鲜。</p>
+                            </div>
+                        </div>
+                        <!-- 阶段 3 -->
+                        <div class="flex items-start gap-8 flow-dot">
+                            <div class="w-12 h-12 bg-hotpot-red text-white rounded-full flex items-center justify-center shrink-0 shadow-lg">
+                                <i class="fa-solid fa-utensils"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-lg">3. 后厨精修与上桌</h4>
+                                <p class="text-gray-500 text-sm mt-1 leading-relaxed">经验丰富的厨师手工撕制，去除多余筋膜，呈献给食客最完美的“七上八下”体验。</p>
+                                <div class="mt-4 p-4 bg-hotpot-light rounded-xl flex items-center gap-4">
+                                    <img src="https://images.unsplash.com/photo-1606787366850-de6330128bfc?auto=format&fit=crop&q=80&w=100" class="w-12 h-12 rounded-lg object-cover" alt="Maodu">
+                                    <div>
+                                        <p class="text-xs font-bold">关联技艺: 七上八下</p>
+                                        <a href="entity-detail.html" class="text-[10px] text-hotpot-red underline">查看技艺百科</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧: 推荐与话题 -->
+            <aside class="space-y-8">
+                <div class="bg-hotpot-dark text-white p-8 rounded-3xl shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4">
+                        <i class="fa-solid fa-award text-hotpot-gold text-4xl opacity-20"></i>
+                    </div>
+                    <h3 class="serif text-xl font-bold text-hotpot-gold mb-4">产地报告</h3>
+                    <p class="text-sm text-gray-300 leading-relaxed mb-6">
+                        雅安气候温润，年均气温 16℃，不仅是熊猫的故乡，更是高品质火锅食材的核心供应区。
+                    </p>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-400">平均海拔</span>
+                            <span>1500m+</span>
+                        </div>
+                        <div class="flex justify-between text-xs">
+                            <span class="text-gray-400">水质标准</span>
+                            <span>国家一类</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl shadow-xl">
+                    <h3 class="font-bold text-lg mb-6">代表店铺推荐</h3>
+                    <div class="space-y-6">
+                        <a href="#" class="flex gap-4 group">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden shrink-0 shadow-md">
+                                <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover group-hover:scale-110 transition-transform" alt="Shop">
+                            </div>
+                            <div>
+                                <h5 class="font-bold text-sm group-hover:text-hotpot-red">皇城老妈</h5>
+                                <p class="text-[10px] text-gray-400 mt-1">使用 100% 雅安屠场毛肚</p>
+                                <span class="inline-block mt-2 text-[10px] bg-hotpot-light px-2 py-0.5 rounded text-gray-500">官方认证溯源</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-3xl shadow-xl">
+                    <h3 class="font-bold text-lg mb-6">文化专题</h3>
+                    <div class="space-y-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="layer-diliaochaozhi" class="form-checkbox text-hotpot-red rounded focus:ring-hotpot-gold">
+                            <span class="ml-2 text-gray-700">底料炒制技艺专题</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="layer-xiangyousuanlan" class="form-checkbox text-hotpot-red rounded focus:ring-hotpot-gold">
+                            <span class="ml-2 text-gray-700">香油蒜泥蘸料文化</span>
+                        </label>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="layer-laozihhao" class="form-checkbox text-hotpot-red rounded focus:ring-hotpot-gold">
+                            <span class="ml-2 text-gray-700">老字号故事</span>
+                        </label>
+                        <button id="route-planning-button" class="mt-4 w-full bg-hotpot-red text-white py-2 px-4 rounded-full hover:bg-hotpot-gold transition-colors">
+                            火锅文化一日游路线
+                        </button>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-black text-gray-500 py-12 border-t border-hotpot-gold/20">
+        <div class="container mx-auto px-4 text-center text-xs">
+            <p>&copy; 2026 成都火锅文化数字展示与体验平台. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

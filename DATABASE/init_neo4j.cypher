@@ -1,0 +1,562 @@
+// 成都火锅文化 — Neo4j 图谱（食材-产地 / 食材-店铺 / 店铺-特色菜 + 非遗；由 generate_init.py 生成）
+// 重新生成：在 DATABASE 目录执行 python generate_init.py
+// 执行前会清空图：MATCH (n) DETACH DELETE n;
+
+MATCH (n) DETACH DELETE n;
+
+UNWIND [
+  {id:'l1', name:'成都', label:'成都', description:'火锅文化与消费中心城市', aliases:'蓉城'},
+  {id:'l2', name:'四川', label:'四川', description:'麻辣饮食地理母体', aliases:'川渝'},
+  {id:'l3', name:'雅安市', label:'雅安市', description:'川西食材走廊', aliases:'雨城'},
+  {id:'l4', name:'汉源县', label:'汉源县', description:'花椒知名产区', aliases:'汉源'},
+  {id:'l_pidu', name:'郫都区', label:'郫都区', description:'豆瓣与多种地标农产品', aliases:'郫县'},
+  {id:'l_ms', name:'眉山市', label:'眉山市', description:'眉山酸菜等产区', aliases:'眉山'},
+  {id:'l_qbj', name:'青白江区', label:'青白江区', description:'食用菌等特色食材', aliases:'青白江'},
+  {id:'l_pz', name:'彭州市', label:'彭州市', description:'九尺鹅肠、阳氏田鸭肠', aliases:'彭州'},
+  {id:'l_ls', name:'凉山州', label:'凉山州', description:'凉山土豆等产区', aliases:'凉山'},
+  {id:'l_ql', name:'邛崃市', label:'邛崃市', description:'邛崃黑猪肉产区', aliases:'邛崃'},
+  {id:'l_gz', name:'贵州省', label:'贵州省', description:'贵州辣椒主产区', aliases:'贵州'},
+  {id:'l_jy', name:'金阳县', label:'金阳县', description:'金阳青花椒产区', aliases:'金阳'},
+  {id:'l_yn', name:'云南省', label:'云南省', description:'云南辣椒产区', aliases:'云南'},
+  {id:'l_yd', name:'印度', label:'印度', description:'印度辣椒来源地之一', aliases:'印度'},
+  {id:'l_gh', name:'广汉市', label:'广汉市', description:'火锅牛油与底料产业集聚', aliases:'广汉'},
+  {id:'l_gx', name:'高县', label:'高县', description:'高县土火锅发源地', aliases:'宜宾高县'},
+  {id:'l_xj', name:'新津区', label:'新津区', description:'安西鱼头火锅（新津）', aliases:'新津'},
+  {id:'l_jyq', name:'锦江区', label:'锦江区', description:'成都中心城区', aliases:'锦江'},
+  {id:'l_wh', name:'武侯区', label:'武侯区', description:'成都中心城区', aliases:'武侯'},
+  {id:'l_ch', name:'成华区', label:'成华区', description:'成都中心城区', aliases:'成华'},
+  {id:'l_jn', name:'金牛区', label:'金牛区', description:'成都中心城区', aliases:'金牛'},
+  {id:'l_lqy', name:'龙泉驿区', label:'龙泉驿区', description:'成都东部门户', aliases:'龙泉驿'},
+  {id:'l_wj', name:'温江区', label:'温江区', description:'成都平原', aliases:'温江'},
+  {id:'l_djy', name:'都江堰市', label:'都江堰市', description:'世界遗产旅游城市', aliases:'都江堰'},
+  {id:'l_cz', name:'崇州市', label:'崇州市', description:'成都西部', aliases:'崇州'},
+  {id:'l_pj', name:'蒲江县', label:'蒲江县', description:'成都西南部', aliases:'蒲江'},
+  {id:'l_dy', name:'大邑县', label:'大邑县', description:'成都西部', aliases:'大邑'},
+  {id:'l_sn', name:'遂宁市', label:'遂宁市', description:'川中', aliases:'遂宁'},
+  {id:'l_nc', name:'南充市', label:'南充市', description:'川东北', aliases:'南充'},
+  {id:'l_my', name:'绵阳市', label:'绵阳市', description:'川北科技城', aliases:'绵阳'},
+  {id:'l_ls2', name:'乐山市', label:'乐山市', description:'川味与甜皮鸭', aliases:'乐山'},
+  {id:'l_nj2', name:'内江市', label:'内江市', description:'川南', aliases:'内江'},
+  {id:'l_zg', name:'自贡市', label:'自贡市', description:'盐帮菜之乡', aliases:'自贡'},
+  {id:'l_lz', name:'泸州市', label:'泸州市', description:'川南酒城', aliases:'泸州'},
+  {id:'l_yb', name:'宜宾市', label:'宜宾市', description:'长江首城', aliases:'宜宾'},
+  {id:'l_ga', name:'广安市', label:'广安市', description:'川东', aliases:'广安'},
+  {id:'l_dz', name:'达州市', label:'达州市', description:'川东', aliases:'达州'},
+  {id:'l_bz', name:'巴中市', label:'巴中市', description:'川东北', aliases:'巴中'},
+  {id:'l_gy', name:'广元市', label:'广元市', description:'川北门户', aliases:'广元'},
+  {id:'l_pzh', name:'攀枝花市', label:'攀枝花市', description:'川西南阳光城', aliases:'攀枝花'},
+  {id:'l_gz2', name:'甘孜州', label:'甘孜州', description:'川西高原', aliases:'甘孜'},
+  {id:'l_ab', name:'阿坝州', label:'阿坝州', description:'川西高原', aliases:'阿坝'},
+  {id:'l_jz', name:'九尺镇', label:'九尺镇', description:'彭州九尺板鸭与鹅肠名镇', aliases:'九尺'},
+  {id:'l_tfx', name:'天府新区', label:'天府新区', description:'国家级新区', aliases:'天府新区'},
+  {id:'l_yanyu', name:'雨城区', label:'雨城区', description:'雅安主城区', aliases:'雨城'},
+  {id:'l_tq', name:'天全县', label:'天全县', description:'雅安下辖', aliases:'天全'},
+  {id:'l_lsh', name:'芦山县', label:'芦山县', description:'雅安下辖', aliases:'芦山'},
+  {id:'l_bx', name:'宝兴县', label:'宝兴县', description:'雅安下辖', aliases:'宝兴'},
+  {id:'l_yjh', name:'荥经县', label:'荥经县', description:'雅安下辖', aliases:'荥经'},
+  {id:'l_sm', name:'石棉县', label:'石棉县', description:'雅安下辖', aliases:'石棉'}
+] AS row
+MERGE (n:Location {id: row.id})
+SET n.name = row.name, n.label = row.label, n.description = row.description, n.aliases = row.aliases;
+
+UNWIND [
+  {id:'f1', name:'毛肚', label:'毛肚', description:'经典火锅食材，七上八下', aliases:'牛百叶'},
+  {id:'f2', name:'鸭血', label:'鸭血', description:'滑嫩口感', aliases:'血旺'},
+  {id:'f3', name:'牛油火锅底料', label:'牛油火锅底料', description:'成都麻辣锅底核心', aliases:'红油锅底'},
+  {id:'f4', name:'黄喉', label:'黄喉', description:'脆爽必点', aliases:'心管'},
+  {id:'f5', name:'嫩牛肉', label:'嫩牛肉', description:'码味上浆涮烫', aliases:'牛肉片'},
+  {id:'f6', name:'郫县豆瓣', label:'郫县豆瓣', description:'国家级非遗，底料之魂', aliases:'豆瓣'},
+  {id:'f7', name:'雅安竹笋', label:'雅安竹笋', description:'川西鲜笋', aliases:'笋'},
+  {id:'f8', name:'汉源花椒', label:'汉源花椒', description:'子母椒麻香', aliases:'花椒'},
+  {id:'f_xmcs', name:'新民场生菜', label:'新民场生菜', description:'郫都区地理标志', aliases:'生菜'},
+  {id:'f_tyjh', name:'唐元韭黄', label:'唐元韭黄', description:'郫都区地理标志', aliases:'韭黄'},
+  {id:'f_yqlb', name:'云桥圆根萝卜', label:'云桥圆根萝卜', description:'郫都区地理标志', aliases:'萝卜'},
+  {id:'f_dyd', name:'德源大蒜', label:'德源大蒜', description:'郫都区地理标志', aliases:'大蒜'},
+  {id:'f_ms', name:'眉山酸菜', label:'眉山酸菜', description:'酸菜锅底核心', aliases:'酸菜'},
+  {id:'f_qbj', name:'青白江食用菌', label:'青白江食用菌', description:'菌菇供应', aliases:'食用菌'},
+  {id:'f_jzec', name:'彭州九尺鹅肠', label:'彭州九尺鹅肠', description:'地方特色鹅肠', aliases:'鹅肠'},
+  {id:'f_lstd', name:'凉山土豆', label:'凉山土豆', description:'川滇高原土豆', aliases:'土豆'},
+  {id:'f_qlhz', name:'邛崃黑猪肉', label:'邛崃黑猪肉', description:'地方特色肉类', aliases:'黑猪肉'},
+  {id:'f_gzlj', name:'贵州辣椒', label:'贵州辣椒', description:'底料提香', aliases:'辣椒'},
+  {id:'f_jyqh', name:'金阳青花椒', label:'金阳青花椒', description:'清油火锅增麻', aliases:'青花椒'},
+  {id:'f_ynlj', name:'云南辣椒', label:'云南辣椒', description:'底料配比原料', aliases:'辣椒'},
+  {id:'f_ydlj', name:'印度辣椒', label:'印度辣椒', description:'底料提辣', aliases:'辣椒'},
+  {id:'f_nyy', name:'火锅牛油', label:'火锅牛油', description:'广汉产业集聚', aliases:'牛油'},
+  {id:'f_xxl', name:'香辛料', label:'香辛料', description:'底料配套', aliases:'香料'},
+  {id:'f_dbl_gh', name:'火锅底料包', label:'火锅底料包', description:'广汉占全国份额高', aliases:'底料'},
+  {id:'f_jg_pd', name:'菌菇类', label:'菌菇类', description:'郫都区企业供应', aliases:'菌菇'},
+  {id:'f_yec', name:'鸭肠', label:'鸭肠', description:'屠场鲜货', aliases:'鸭肠'},
+  {id:'f_qcd', name:'千层肚', label:'千层肚', description:'牛百叶层叠', aliases:'千层肚'},
+  {id:'f_lfc', name:'卤肥肠', label:'卤肥肠', description:'辣卤系列', aliases:'肥肠'},
+  {id:'f_lzt', name:'卤猪蹄', label:'卤猪蹄', description:'现捞现烫', aliases:'猪蹄'},
+  {id:'f_lpn', name:'卤耙牛肉', label:'卤耙牛肉', description:'桌桌必点卤味', aliases:'耙牛肉'},
+  {id:'f_ljj', name:'卤鸡脚', label:'卤鸡脚', description:'耙卤系列', aliases:'鸡脚'},
+  {id:'f_nh', name:'脑花', label:'脑花', description:'鲜烫脑花', aliases:'脑花'},
+  {id:'f_xh', name:'虾滑', label:'虾滑', description:'鱼籽虾滑等', aliases:'虾滑'},
+  {id:'f_sr', name:'酥肉', label:'酥肉', description:'现炸酥肉', aliases:'酥肉'},
+  {id:'f_fzs', name:'方竹笋', label:'方竹笋', description:'特色笋类', aliases:'竹笋'},
+  {id:'f_tdp', name:'土豆片', label:'土豆片', description:'大刀土豆片', aliases:'土豆'},
+  {id:'f_bcdf', name:'包浆豆腐', label:'包浆豆腐', description:'爆浆口感', aliases:'豆腐'},
+  {id:'f_xjg', name:'小郡肝', label:'小郡肝', description:'串串与火锅', aliases:'郡肝'},
+  {id:'f_tz', name:'兔肉', label:'兔肉', description:'兔火锅', aliases:'兔肉'},
+  {id:'f_ty', name:'兔腰', label:'兔腰', description:'兔火锅', aliases:'兔腰'},
+  {id:'f_mw', name:'美蛙', label:'美蛙', description:'美蛙鱼头', aliases:'牛蛙'},
+  {id:'f_he', name:'耗儿鱼', label:'耗儿鱼', description:'川渝火锅常见', aliases:'耗儿鱼'},
+  {id:'f_gcd', name:'贡菜', label:'贡菜', description:'脆爽干菜', aliases:'贡菜'},
+  {id:'f_kf', name:'火锅宽粉', label:'火锅宽粉', description:'薯粉类', aliases:'宽粉'},
+  {id:'f_ou', name:'藕片', label:'藕片', description:'根茎类', aliases:'藕'},
+  {id:'f_mj', name:'木耳', label:'木耳', description:'菌类', aliases:'木耳'},
+  {id:'f_hdz', name:'海带芽', label:'海带芽', description:'海藻类', aliases:'海带'},
+  {id:'f_ct', name:'茼蒿', label:'茼蒿', description:'绿叶菜', aliases:'茼蒿'},
+  {id:'f_wdj', name:'豌豆尖', label:'豌豆尖', description:'川渝冬季最爱', aliases:'豌豆尖'},
+  {id:'f_scp', name:'笋片', label:'笋片', description:'鲜笋切片', aliases:'笋'},
+  {id:'f_mj2', name:'魔芋', label:'魔芋', description:'低卡涮品', aliases:'魔芋'},
+  {id:'f_nrj', name:'嫩肉片', label:'嫩肉片', description:'猪肉片', aliases:'肉片'},
+  {id:'f_dzf', name:'吊龙', label:'吊龙', description:'牛肉部位', aliases:'吊龙'},
+  {id:'f_lzr', name:'午餐肉', label:'午餐肉', description:'罐装涮品', aliases:'午餐肉'},
+  {id:'f_xc', name:'香菜', label:'香菜', description:'蘸碟常用', aliases:'香菜'},
+  {id:'f_cs', name:'葱花', label:'葱花', description:'蘸碟常用', aliases:'葱'},
+  {id:'f_suan', name:'蒜泥', label:'蒜泥', description:'油碟核心', aliases:'蒜'},
+  {id:'f_xyy', name:'香油', label:'香油', description:'芝麻油碟', aliases:'香油'},
+  {id:'f_czy', name:'菜籽油', label:'菜籽油', description:'清油锅底', aliases:'菜油'},
+  {id:'f_zz', name:'豆豉', label:'豆豉', description:'增香发酵', aliases:'豆豉'},
+  {id:'f_bzj', name:'白芝麻', label:'白芝麻', description:'干碟配料', aliases:'芝麻'},
+  {id:'f_hzs', name:'花生碎', label:'花生碎', description:'干碟配料', aliases:'花生'},
+  {id:'f_lmj', name:'辣椒面', label:'辣椒面', description:'干碟核心', aliases:'辣椒面'},
+  {id:'f_df', name:'豆皮', label:'豆皮', description:'豆制品涮品', aliases:'豆皮'},
+  {id:'f_yf', name:'油豆腐', label:'油豆腐', description:'吸汁涮品', aliases:'油豆腐'},
+  {id:'f_cb', name:'糍粑', label:'糍粑', description:'手打糍粑类', aliases:'糍粑'},
+  {id:'f_bxgt', name:'白雪冰汤圆', label:'白雪冰汤圆', description:'何坪舅舅甜品', aliases:'冰汤圆'},
+  {id:'f_rosefb', name:'玫瑰冻粑', label:'玫瑰冻粑', description:'岳富贵小吃', aliases:'冻粑'},
+  {id:'f_panda', name:'熊猫冰粉', label:'熊猫冰粉', description:'三圣巷甜品', aliases:'冰粉'},
+  {id:'f_tangyz', name:'糖油果子雪花冰', label:'糖油果子雪花冰', description:'吼堂甜品', aliases:'雪花冰'},
+  {id:'f_hhlx', name:'火龙果鱼籽虾滑', label:'火龙果鱼籽虾滑', description:'楠火锅创意菜', aliases:'虾滑'},
+  {id:'f_jgg', name:'九宫格拼盘', label:'九宫格拼盘', description:'楠火锅组合', aliases:'拼盘'},
+  {id:'f_xfqr', name:'番茄手打嫩肉片', label:'番茄手打嫩肉片', description:'翠孃孃招牌', aliases:'嫩肉'},
+  {id:'f_qz', name:'喷火芝士鲜肉丸', label:'喷火芝士鲜肉丸', description:'翠孃孃创意', aliases:'肉丸'},
+  {id:'f_mztf', name:'老妈耙蹄花', label:'老妈耙蹄花', description:'翠孃孃炖品', aliases:'蹄花'},
+  {id:'f_slmz', name:'水牛毛肚', label:'水牛毛肚', description:'五里关屠场直达', aliases:'毛肚'},
+  {id:'f_xqdl', name:'现切吊龙', label:'现切吊龙', description:'五里关鲜牛肉', aliases:'吊龙'},
+  {id:'f_pnr', name:'耙牛肉', label:'耙牛肉', description:'五里关手工', aliases:'牛肉'},
+  {id:'f_sdz', name:'手打糍粑', label:'手打糍粑', description:'五里关小吃', aliases:'糍粑'},
+  {id:'f_zzcw', name:'自制午餐肉', label:'自制午餐肉', description:'五里关明星菜', aliases:'午餐肉'},
+  {id:'f_hsr', name:'川味红烧肉', label:'川味红烧肉', description:'岳富贵烧菜', aliases:'红烧肉'},
+  {id:'f_hsfc', name:'红烧肥肠', label:'红烧肥肠', description:'岳富贵烧菜', aliases:'肥肠'},
+  {id:'f_hsniu', name:'红烧牛肉', label:'红烧牛肉', description:'岳富贵烧菜', aliases:'牛肉'},
+  {id:'f_hszz', name:'红烧猪蹄', label:'红烧猪蹄', description:'岳富贵烧菜', aliases:'猪蹄'},
+  {id:'f_lblfc', name:'辣卤肥肠', label:'辣卤肥肠', description:'鹏鹏妈家传', aliases:'肥肠'},
+  {id:'f_snn', name:'酸奶绿豆沙', label:'酸奶绿豆沙', description:'鹏鹏妈解辣甜品', aliases:'甜品'},
+  {id:'f_nrsd', name:'奶油肉松蛋烘糕', label:'奶油肉松蛋烘糕', description:'鹏鹏妈小吃', aliases:'蛋烘糕'},
+  {id:'f_tcmt', name:'屠场鲜毛肚', label:'屠场鲜毛肚', description:'三圣巷鲜货', aliases:'毛肚'},
+  {id:'f_xzdl', name:'现宰吊龙', label:'现宰吊龙', description:'三圣巷牛肉', aliases:'吊龙'},
+  {id:'f_xec', name:'鲜鹅肠', label:'鲜鹅肠', description:'三圣巷每日上新', aliases:'鹅肠'},
+  {id:'f_gmdy', name:'挂面鸭肠', label:'挂面鸭肠', description:'巴蜀大宅门招牌', aliases:'鸭肠'},
+  {id:'f_xxw', name:'鲜血旺', label:'鲜血旺', description:'巴蜀大宅门招牌', aliases:'血旺'},
+  {id:'f_xqnr', name:'鲜切牛肉', label:'鲜切牛肉', description:'吼堂招牌', aliases:'牛肉'},
+  {id:'f_8m', name:'8秒牛肉', label:'8秒牛肉', description:'吼堂招牌', aliases:'牛肉'},
+  {id:'f_xhfb', name:'雪花肥牛', label:'雪花肥牛', description:'蜀九香招牌', aliases:'肥牛'},
+  {id:'f_jxnr', name:'九香牛肉', label:'九香牛肉', description:'蜀九香招牌', aliases:'牛肉'},
+  {id:'f_pjzj', name:'虎皮鸡爪', label:'虎皮鸡爪', description:'杉姐招牌', aliases:'鸡爪'},
+  {id:'f_hjyy', name:'火箭鱿鱼', label:'火箭鱿鱼', description:'杉姐招牌', aliases:'鱿鱼'},
+  {id:'f_bxzh', name:'半斤宣牛肉+八两鲜鸭肠组合', label:'半斤宣牛肉+八两鲜鸭肠组合', description:'笨小孩爆品', aliases:'组合'},
+  {id:'f_jjny', name:'尖叫牛肉', label:'尖叫牛肉', description:'老码头特色', aliases:'牛肉'},
+  {id:'f_yt', name:'阳氏田鸭肠', label:'阳氏田鸭肠', description:'非遗代表食材', aliases:'鸭肠'},
+  {id:'f_jzby', name:'九尺板鸭', label:'九尺板鸭', description:'彭州非遗配套', aliases:'板鸭'},
+  {id:'f_nzsh', name:'水煮牛肉', label:'水煮牛肉', description:'水煮传统技艺载体', aliases:'牛肉'},
+  {id:'f_fill_001', name:'时令涮品001', label:'时令涮品001', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_002', name:'时令涮品002', label:'时令涮品002', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_003', name:'时令涮品003', label:'时令涮品003', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_004', name:'时令涮品004', label:'时令涮品004', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_005', name:'时令涮品005', label:'时令涮品005', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_006', name:'时令涮品006', label:'时令涮品006', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_007', name:'时令涮品007', label:'时令涮品007', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_008', name:'时令涮品008', label:'时令涮品008', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_009', name:'时令涮品009', label:'时令涮品009', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_010', name:'时令涮品010', label:'时令涮品010', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_011', name:'时令涮品011', label:'时令涮品011', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_012', name:'时令涮品012', label:'时令涮品012', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_013', name:'时令涮品013', label:'时令涮品013', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_014', name:'时令涮品014', label:'时令涮品014', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_015', name:'时令涮品015', label:'时令涮品015', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_016', name:'时令涮品016', label:'时令涮品016', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_017', name:'时令涮品017', label:'时令涮品017', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_018', name:'时令涮品018', label:'时令涮品018', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_019', name:'时令涮品019', label:'时令涮品019', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_020', name:'时令涮品020', label:'时令涮品020', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_021', name:'时令涮品021', label:'时令涮品021', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_022', name:'时令涮品022', label:'时令涮品022', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_023', name:'时令涮品023', label:'时令涮品023', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_024', name:'时令涮品024', label:'时令涮品024', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_025', name:'时令涮品025', label:'时令涮品025', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_026', name:'时令涮品026', label:'时令涮品026', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_027', name:'时令涮品027', label:'时令涮品027', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_028', name:'时令涮品028', label:'时令涮品028', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_029', name:'时令涮品029', label:'时令涮品029', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_030', name:'时令涮品030', label:'时令涮品030', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_031', name:'时令涮品031', label:'时令涮品031', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_032', name:'时令涮品032', label:'时令涮品032', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_033', name:'时令涮品033', label:'时令涮品033', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_034', name:'时令涮品034', label:'时令涮品034', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_035', name:'时令涮品035', label:'时令涮品035', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_036', name:'时令涮品036', label:'时令涮品036', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_037', name:'时令涮品037', label:'时令涮品037', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_038', name:'时令涮品038', label:'时令涮品038', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_039', name:'时令涮品039', label:'时令涮品039', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_040', name:'时令涮品040', label:'时令涮品040', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_041', name:'时令涮品041', label:'时令涮品041', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_042', name:'时令涮品042', label:'时令涮品042', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_043', name:'时令涮品043', label:'时令涮品043', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_044', name:'时令涮品044', label:'时令涮品044', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_045', name:'时令涮品045', label:'时令涮品045', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_046', name:'时令涮品046', label:'时令涮品046', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_047', name:'时令涮品047', label:'时令涮品047', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_048', name:'时令涮品048', label:'时令涮品048', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_049', name:'时令涮品049', label:'时令涮品049', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_050', name:'时令涮品050', label:'时令涮品050', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_051', name:'时令涮品051', label:'时令涮品051', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_052', name:'时令涮品052', label:'时令涮品052', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_053', name:'时令涮品053', label:'时令涮品053', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_054', name:'时令涮品054', label:'时令涮品054', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'},
+  {id:'f_fill_055', name:'时令涮品055', label:'时令涮品055', description:'川渝火锅常见配菜扩充节点', aliases:'配菜'}
+] AS row
+MERGE (n:Food {id: row.id})
+SET n.name = row.name, n.label = row.label, n.description = row.description, n.aliases = row.aliases;
+
+UNWIND [
+  {id:'r1', name:'小龙坎火锅', label:'小龙坎火锅', description:'成都知名连锁', aliases:'小龙坎'},
+  {id:'r2', name:'海底捞', label:'海底捞', description:'全国连锁服务标杆', aliases:'HDL'},
+  {id:'r3', name:'蜀九香', label:'蜀九香', description:'成都老牌牛油火锅', aliases:'蜀九香'},
+  {id:'r4', name:'巴蜀大将', label:'巴蜀大将', description:'三国文化主题火锅', aliases:'巴蜀大将'},
+  {id:'r_wlg', name:'五里关火锅', label:'五里关火锅', description:'屠场鲜货与耙牛肉', aliases:'五里关'},
+  {id:'r_ssx', name:'三圣巷火锅', label:'三圣巷火锅', description:'屠场鲜毛肚与耙卤', aliases:'三圣巷'},
+  {id:'r_bs', name:'巴蜀大宅门', label:'巴蜀大宅门', description:'挂面鸭肠与鲜血旺', aliases:'巴蜀大宅门'},
+  {id:'r_sj', name:'杉姐老火锅', label:'杉姐老火锅', description:'鲜毛肚与千层肚', aliases:'杉姐'},
+  {id:'r_ys', name:'袁老四火锅', label:'袁老四火锅', description:'九尺鹅肠特色', aliases:'袁老四'},
+  {id:'r_cnn', name:'翠孃孃老火锅', label:'翠孃孃老火锅', description:'嫩牛肉与番茄手打嫩肉片', aliases:'翠孃孃'},
+  {id:'r_ht', name:'吼堂老火锅', label:'吼堂老火锅', description:'鲜切牛肉与8秒牛肉', aliases:'吼堂'},
+  {id:'r_mt', name:'老码头火锅', label:'老码头火锅', description:'尖叫牛肉与鲜切牛肉', aliases:'老码头'},
+  {id:'r_jx', name:'街巷里火锅', label:'街巷里火锅', description:'麻辣牛肉与耗儿鱼', aliases:'街巷里'},
+  {id:'r_px', name:'飘香火锅', label:'飘香火锅', description:'千层肚与卤味', aliases:'飘香'},
+  {id:'r_ppm', name:'鹏鹏妈老火锅', label:'鹏鹏妈老火锅', description:'25年家传辣卤', aliases:'鹏鹏妈'},
+  {id:'r_hpj', name:'何坪舅舅火锅', label:'何坪舅舅火锅', description:'耙鸡脚与包浆豆腐', aliases:'何坪舅舅'},
+  {id:'r_n', name:'楠火锅', label:'楠火锅', description:'火龙果鱼籽虾滑与九宫格', aliases:'楠火锅'},
+  {id:'r_wzj', name:'味之绝火锅', label:'味之绝火锅', description:'美蛙与虾滑', aliases:'味之绝'},
+  {id:'r_jql', name:'金麒麟兔火锅', label:'金麒麟兔火锅', description:'兔肉兔腰兔肚', aliases:'金麒麟'},
+  {id:'r_yfg', name:'岳富贵老火锅', label:'岳富贵老火锅', description:'烧菜火锅四大招牌', aliases:'岳富贵'},
+  {id:'r_bxh', name:'笨小孩菜市火锅', label:'笨小孩菜市火锅', description:'半斤宣牛肉+八两鲜鸭肠', aliases:'笨小孩'},
+  {id:'r_sjl', name:'蜀江龙火锅', label:'蜀江龙火锅', description:'牛油火锅技艺代表', aliases:'蜀江龙'},
+  {id:'r_bsy', name:'巴色鱼捞', label:'巴色鱼捞', description:'藿香鱼火锅', aliases:'巴色鱼捞'},
+  {id:'r_jf', name:'我是甲方', label:'我是甲方', description:'花甲火锅', aliases:'我是甲方'},
+  {id:'r_lyz', name:'留一桌', label:'留一桌', description:'毛肚火锅技艺', aliases:'留一桌'},
+  {id:'r_nnn', name:'牛牪犇', label:'牛牪犇', description:'鸳鸯火锅', aliases:'牛牪犇'},
+  {id:'r_jp', name:'吉品食业', label:'吉品食业', description:'火锅牛油产业链', aliases:'吉品食业'},
+  {id:'r_lh', name:'林皓餐饮', label:'林皓餐饮', description:'美蛙火锅', aliases:'林皓餐饮'},
+  {id:'r_ys2', name:'应世餐饮', label:'应世餐饮', description:'素食火锅', aliases:'应世餐饮'},
+  {id:'r_xr', name:'新润油脂', label:'新润油脂', description:'芝麻香油技艺', aliases:'新润油脂'},
+  {id:'r_cw', name:'川娃子集团', label:'川娃子集团', description:'鸭肠火锅产业链', aliases:'川娃子'},
+  {id:'r_sdx', name:'蜀大侠集团', label:'蜀大侠集团', description:'鲜鱼火锅与花千骨', aliases:'蜀大侠'},
+  {id:'r_xf', name:'香天下火锅', label:'香天下火锅', description:'成都火锅出海代表之一', aliases:'香天下'},
+  {id:'r_dj', name:'大龙燚火锅', label:'大龙燚火锅', description:'成都连锁火锅', aliases:'大龙燚'},
+  {id:'r_tg', name:'谭鸭血老火锅', label:'谭鸭血老火锅', description:'鸭血火锅细分', aliases:'谭鸭血'},
+  {id:'r_mlc', name:'马路边边麻辣烫', label:'马路边边麻辣烫', description:'串串与火锅文化延伸', aliases:'马路边边'}
+] AS row
+MERGE (n:Restaurant {id: row.id})
+SET n.name = row.name, n.label = row.label, n.description = row.description, n.aliases = row.aliases;
+
+UNWIND [
+  {id:'t1', name:'炒底料', label:'炒底料', description:'牛油豆瓣香料炒制', aliases:'炒料'},
+  {id:'t2', name:'毛肚七上八下', label:'毛肚七上八下', description:'约十五秒涮烫', aliases:'七上八下'},
+  {id:'t3', name:'香油蒜泥油碟', label:'香油蒜泥油碟', description:'降温解辣蘸法', aliases:'油碟'},
+  {id:'t4', name:'干碟辣椒面', label:'干碟辣椒面', description:'增香增辣', aliases:'干碟'},
+  {id:'t_yang', name:'阳氏田鸭肠火锅技艺', label:'阳氏田鸭肠火锅技艺', description:'省级非遗2023', aliases:'田鸭肠'},
+  {id:'t_yangcd', name:'成都火锅传统制作技艺（阳氏田鸭肠）', label:'成都火锅传统制作技艺（阳氏田鸭肠）', description:'市级非遗2019', aliases:'阳氏'},
+  {id:'t_gx', name:'高县土火锅制作技艺', label:'高县土火锅制作技艺', description:'省级非遗2023砂锅慢炖', aliases:'土火锅'},
+  {id:'t_ax', name:'安西鱼头火锅制作技艺', label:'安西鱼头火锅制作技艺', description:'市级非遗2024', aliases:'鱼头火锅'},
+  {id:'t_nz', name:'牛肉水煮传统制作技艺', label:'牛肉水煮传统制作技艺', description:'天府新区区级非遗', aliases:'水煮'},
+  {id:'t_pxd', name:'郫县豆瓣制作技艺', label:'郫县豆瓣制作技艺', description:'国家级非遗', aliases:'豆瓣'},
+  {id:'t_jzby', name:'九尺板鸭制作技艺', label:'九尺板鸭制作技艺', description:'省级非遗', aliases:'板鸭'},
+  {id:'t_dt', name:'吊汤技艺', label:'吊汤技艺', description:'清汤与鸳鸯基底', aliases:'吊汤'},
+  {id:'t_dk', name:'刀口辣椒制作', label:'刀口辣椒制作', description:'水煮与干碟核心', aliases:'刀口辣椒'},
+  {id:'t_yz', name:'鸭肠处理技艺', label:'鸭肠处理技艺', description:'去油脆嫩', aliases:'鸭肠处理'},
+  {id:'t_nj', name:'牛肉腌制法', label:'牛肉腌制法', description:'嫩肉与水煮', aliases:'腌肉'},
+  {id:'t_yy', name:'鸳鸯锅分隔技艺', label:'鸳鸯锅分隔技艺', description:'双味锅底', aliases:'鸳鸯'},
+  {id:'t_hx', name:'藿香鱼锅底', label:'藿香鱼锅底', description:'鱼火锅分支', aliases:'藿香'},
+  {id:'t_hj', name:'花甲锅底', label:'花甲锅底', description:'小海鲜火锅', aliases:'花甲'},
+  {id:'t_mw', name:'美蛙火锅制作技艺', label:'美蛙火锅制作技艺', description:'美蛙鱼头分支', aliases:'美蛙'},
+  {id:'t_su', name:'素食锅底熬制', label:'素食锅底熬制', description:'菌汤与植物系', aliases:'素食锅'},
+  {id:'t_zm', name:'芝麻香油调制', label:'芝麻香油调制', description:'油碟层次', aliases:'香油'}
+] AS row
+MERGE (n:Technique {id: row.id})
+SET n.name = row.name, n.label = row.label, n.description = row.description, n.aliases = row.aliases;
+
+UNWIND [
+  {id:'fig1', name:'王师傅', label:'王师傅', description:'后厨炒料与品控', aliases:'师傅'},
+  {id:'fig2', name:'张三', label:'张三', description:'炒底料非遗代表性传承人（示例）', aliases:'张师傅'},
+  {id:'fig3', name:'李四', label:'李四', description:'青年厨师学徒', aliases:'李学徒'},
+  {id:'fig_yyq', name:'阳永强', label:'阳永强', description:'阳氏田鸭肠省级传承人', aliases:'第四代'},
+  {id:'fig_oys', name:'欧阳永强', label:'欧阳永强', description:'阳氏田鸭肠市级传承人', aliases:'1988恢复'},
+  {id:'fig_xjy', name:'熊基有', label:'熊基有', description:'牛肉水煮第四代传承人', aliases:'熊阿兵'},
+  {id:'fig_ljx', name:'李建新', label:'李建新', description:'牛油火锅技艺', aliases:'蜀江龙'},
+  {id:'fig_tl', name:'唐磊', label:'唐磊', description:'鸭肠火锅技艺', aliases:'川娃子'},
+  {id:'fig_jx', name:'江侠', label:'江侠', description:'鲜鱼火锅技艺', aliases:'蜀大侠'},
+  {id:'fig_gk', name:'苟科', label:'苟科', description:'藿香鱼火锅技艺', aliases:'巴色鱼捞'},
+  {id:'fig_ylw', name:'杨利伟', label:'杨利伟', description:'花甲火锅技艺', aliases:'我是甲方'},
+  {id:'fig_lb', name:'李斌', label:'李斌', description:'毛肚火锅技艺', aliases:'留一桌'},
+  {id:'fig_mxp', name:'毛晓佩', label:'毛晓佩', description:'红汤火锅技艺', aliases:'巴蜀大将'},
+  {id:'fig_wj', name:'王军', label:'王军', description:'鸳鸯火锅技艺', aliases:'牛牪犇'},
+  {id:'fig_whj', name:'武海军', label:'武海军', description:'火锅牛油技艺', aliases:'吉品食业'},
+  {id:'fig_ljz', name:'林均章', label:'林均章', description:'美蛙火锅技艺', aliases:'林皓餐饮'},
+  {id:'fig_ysq', name:'应世庆', label:'应世庆', description:'素食火锅技艺', aliases:'应世餐饮'},
+  {id:'fig_wdx', name:'王冬香', label:'王冬香', description:'芝麻香油技艺', aliases:'新润油脂'},
+  {id:'fig_xs', name:'学员甲', label:'学员甲', description:'炒料培训班代表', aliases:'学员'},
+  {id:'fig_ys2', name:'学员乙', label:'学员乙', description:'炒料培训班代表', aliases:'学员'}
+] AS row
+MERGE (n:Figure {id: row.id})
+SET n.name = row.name, n.label = row.label, n.description = row.description, n.aliases = row.aliases;
+
+// —— 产于：食材 -> 地点 ——
+UNWIND [
+  {fid:'f6', lid:'l_pidu'},
+  {fid:'f_xmcs', lid:'l_pidu'},
+  {fid:'f_tyjh', lid:'l_pidu'},
+  {fid:'f_yqlb', lid:'l_pidu'},
+  {fid:'f_dyd', lid:'l_pidu'},
+  {fid:'f_ms', lid:'l_ms'},
+  {fid:'f_qbj', lid:'l_qbj'},
+  {fid:'f_jzec', lid:'l_pz'},
+  {fid:'f_lstd', lid:'l_ls'},
+  {fid:'f_qlhz', lid:'l_ql'},
+  {fid:'f_gzlj', lid:'l_gz'},
+  {fid:'f8', lid:'l4'},
+  {fid:'f_jyqh', lid:'l_jy'},
+  {fid:'f_ynlj', lid:'l_yn'},
+  {fid:'f_ydlj', lid:'l_yd'},
+  {fid:'f_nyy', lid:'l_gh'},
+  {fid:'f_xxl', lid:'l_gh'},
+  {fid:'f_dbl_gh', lid:'l_gh'},
+  {fid:'f_jg_pd', lid:'l_pidu'},
+  {fid:'f7', lid:'l3'},
+  {fid:'f_yt', lid:'l_jz'},
+  {fid:'f_jzby', lid:'l_jz'},
+  {fid:'f_fill_001', lid:'l1'},
+  {fid:'f_fill_002', lid:'l1'},
+  {fid:'f_fill_003', lid:'l1'},
+  {fid:'f_fill_004', lid:'l1'},
+  {fid:'f_fill_005', lid:'l1'},
+  {fid:'f_fill_006', lid:'l1'},
+  {fid:'f_fill_007', lid:'l1'},
+  {fid:'f_fill_008', lid:'l1'},
+  {fid:'f_fill_009', lid:'l1'},
+  {fid:'f_fill_010', lid:'l1'},
+  {fid:'f_fill_011', lid:'l1'},
+  {fid:'f_fill_012', lid:'l1'},
+  {fid:'f_fill_013', lid:'l1'},
+  {fid:'f_fill_014', lid:'l1'},
+  {fid:'f_fill_015', lid:'l1'},
+  {fid:'f_fill_016', lid:'l1'},
+  {fid:'f_fill_017', lid:'l1'},
+  {fid:'f_fill_018', lid:'l1'},
+  {fid:'f_fill_019', lid:'l1'},
+  {fid:'f_fill_020', lid:'l1'},
+  {fid:'f_fill_021', lid:'l1'},
+  {fid:'f_fill_022', lid:'l1'},
+  {fid:'f_fill_023', lid:'l1'},
+  {fid:'f_fill_024', lid:'l1'},
+  {fid:'f_fill_025', lid:'l1'},
+  {fid:'f_fill_026', lid:'l1'},
+  {fid:'f_fill_027', lid:'l1'},
+  {fid:'f_fill_028', lid:'l1'},
+  {fid:'f_fill_029', lid:'l1'},
+  {fid:'f_fill_030', lid:'l1'},
+  {fid:'f_fill_031', lid:'l1'},
+  {fid:'f_fill_032', lid:'l1'},
+  {fid:'f_fill_033', lid:'l1'},
+  {fid:'f_fill_034', lid:'l1'},
+  {fid:'f_fill_035', lid:'l1'},
+  {fid:'f_fill_036', lid:'l1'},
+  {fid:'f_fill_037', lid:'l1'},
+  {fid:'f_fill_038', lid:'l1'},
+  {fid:'f_fill_039', lid:'l1'},
+  {fid:'f_fill_040', lid:'l1'},
+  {fid:'f_fill_041', lid:'l1'},
+  {fid:'f_fill_042', lid:'l1'},
+  {fid:'f_fill_043', lid:'l1'},
+  {fid:'f_fill_044', lid:'l1'},
+  {fid:'f_fill_045', lid:'l1'},
+  {fid:'f_fill_046', lid:'l1'},
+  {fid:'f_fill_047', lid:'l1'},
+  {fid:'f_fill_048', lid:'l1'},
+  {fid:'f_fill_049', lid:'l1'},
+  {fid:'f_fill_050', lid:'l1'},
+  {fid:'f_fill_051', lid:'l1'},
+  {fid:'f_fill_052', lid:'l1'},
+  {fid:'f_fill_053', lid:'l1'},
+  {fid:'f_fill_054', lid:'l1'},
+  {fid:'f_fill_055', lid:'l1'}
+] AS p
+MATCH (f:Food {id: p.fid}), (l:Location {id: p.lid})
+MERGE (f)-[:PRODUCED_IN]->(l);
+
+// —— 售卖于：食材 -> 店铺 ——
+UNWIND [
+  {fid:'f1', rid:'r_wlg'},
+  {fid:'f1', rid:'r_ssx'},
+  {fid:'f1', rid:'r_bs'},
+  {fid:'f1', rid:'r1'},
+  {fid:'f1', rid:'r_sj'},
+  {fid:'f_yec', rid:'r_wlg'},
+  {fid:'f_yec', rid:'r_ssx'},
+  {fid:'f_yec', rid:'r_bs'},
+  {fid:'f_yec', rid:'r1'},
+  {fid:'f_yec', rid:'r_ys'},
+  {fid:'f_jzec', rid:'r_ys'},
+  {fid:'f5', rid:'r_cnn'},
+  {fid:'f5', rid:'r_bs'},
+  {fid:'f5', rid:'r_ht'},
+  {fid:'f5', rid:'r_mt'},
+  {fid:'f5', rid:'r_jx'},
+  {fid:'f5', rid:'r_sj'},
+  {fid:'f4', rid:'r3'},
+  {fid:'f4', rid:'r_jx'},
+  {fid:'f4', rid:'r1'},
+  {fid:'f_qcd', rid:'r_bs'},
+  {fid:'f_qcd', rid:'r3'},
+  {fid:'f_qcd', rid:'r_px'},
+  {fid:'f_qcd', rid:'r_sj'},
+  {fid:'f_lfc', rid:'r_ppm'},
+  {fid:'f_lfc', rid:'r_hpj'},
+  {fid:'f_lfc', rid:'r_px'},
+  {fid:'f_lfc', rid:'r_jx'},
+  {fid:'f_lzt', rid:'r_ppm'},
+  {fid:'f_lpn', rid:'r_ppm'},
+  {fid:'f_lpn', rid:'r_ssx'},
+  {fid:'f_ljj', rid:'r_ssx'},
+  {fid:'f_ljj', rid:'r_hpj'},
+  {fid:'f_ljj', rid:'r_jx'},
+  {fid:'f_nh', rid:'r_px'},
+  {fid:'f2', rid:'r_bs'},
+  {fid:'f2', rid:'r_n'},
+  {fid:'f2', rid:'r_px'},
+  {fid:'f_xh', rid:'r_ht'},
+  {fid:'f_xh', rid:'r_n'},
+  {fid:'f_xh', rid:'r_wzj'},
+  {fid:'f_sr', rid:'r_bs'},
+  {fid:'f_sr', rid:'r_n'},
+  {fid:'f_sr', rid:'r_ssx'},
+  {fid:'f_fzs', rid:'r3'},
+  {fid:'f_tdp', rid:'r3'},
+  {fid:'f_bcdf', rid:'r_hpj'},
+  {fid:'f_xjg', rid:'r_jx'},
+  {fid:'f_tz', rid:'r_jql'},
+  {fid:'f_ty', rid:'r_jql'},
+  {fid:'f_mw', rid:'r_wzj'},
+  {fid:'f_he', rid:'r_jx'},
+  {fid:'f_he', rid:'r_wzj'}
+] AS p
+MATCH (f:Food {id: p.fid}), (r:Restaurant {id: p.rid})
+MERGE (f)-[:SOLD_AT]->(r);
+
+// —— 特色菜：店铺 -> 食材（菜品节点） ——
+UNWIND [
+  {rid:'r_cnn', fid:'f_xfqr'},
+  {rid:'r_cnn', fid:'f_qz'},
+  {rid:'r_cnn', fid:'f_mztf'},
+  {rid:'r_wlg', fid:'f_slmz'},
+  {rid:'r_wlg', fid:'f_xqdl'},
+  {rid:'r_wlg', fid:'f_pnr'},
+  {rid:'r_wlg', fid:'f_sdz'},
+  {rid:'r_wlg', fid:'f_zzcw'},
+  {rid:'r_yfg', fid:'f_hsr'},
+  {rid:'r_yfg', fid:'f_hsfc'},
+  {rid:'r_yfg', fid:'f_hsniu'},
+  {rid:'r_yfg', fid:'f_hszz'},
+  {rid:'r_yfg', fid:'f_rosefb'},
+  {rid:'r_ppm', fid:'f_lblfc'},
+  {rid:'r_ppm', fid:'f_lzt'},
+  {rid:'r_ppm', fid:'f_lpn'},
+  {rid:'r_ppm', fid:'f_snn'},
+  {rid:'r_ppm', fid:'f_nrsd'},
+  {rid:'r_ssx', fid:'f_tcmt'},
+  {rid:'r_ssx', fid:'f_xzdl'},
+  {rid:'r_ssx', fid:'f_xec'},
+  {rid:'r_ssx', fid:'f_lpn'},
+  {rid:'r_ssx', fid:'f_ljj'},
+  {rid:'r_ssx', fid:'f_panda'},
+  {rid:'r_bs', fid:'f_sr'},
+  {rid:'r_bs', fid:'f_gmdy'},
+  {rid:'r_bs', fid:'f_xxw'},
+  {rid:'r_ht', fid:'f_xqnr'},
+  {rid:'r_ht', fid:'f_8m'},
+  {rid:'r_ht', fid:'f_tangyz'},
+  {rid:'r3', fid:'f_xhfb'},
+  {rid:'r3', fid:'f_jxnr'},
+  {rid:'r3', fid:'f_fzs'},
+  {rid:'r_n', fid:'f_hhlx'},
+  {rid:'r_n', fid:'f_jgg'},
+  {rid:'r_sj', fid:'f_pjzj'},
+  {rid:'r_sj', fid:'f_hjyy'},
+  {rid:'r_bxh', fid:'f_bxzh'},
+  {rid:'r_mt', fid:'f_jjny'},
+  {rid:'r_hpj', fid:'f_bxgt'}
+] AS p
+MATCH (rest:Restaurant {id: p.rid}), (fd:Food {id: p.fid})
+MERGE (rest)-[:SIGNATURE_DISH]->(fd);
+
+// —— 店铺默认区位 ——
+UNWIND ['r1', 'r2', 'r3', 'r4', 'r_wlg', 'r_ssx', 'r_bs', 'r_sj', 'r_ys', 'r_cnn', 'r_ht', 'r_mt', 'r_jx', 'r_px', 'r_ppm', 'r_hpj', 'r_n', 'r_wzj', 'r_jql', 'r_yfg', 'r_bxh', 'r_sjl', 'r_bsy', 'r_jf', 'r_lyz', 'r_nnn', 'r_jp', 'r_lh', 'r_ys2', 'r_xr', 'r_cw', 'r_sdx', 'r_xf', 'r_dj', 'r_tg', 'r_mlc'] AS rid
+MATCH (l1:Location {id:'l1'}), (r:Restaurant {id: rid})
+MERGE (r)-[:LOCATED_IN]->(l1);
+
+// —— 原型故事骨干（毛肚 f1 / 雅安 l3 / 炒底料 t1） ——
+MATCH (f1:Food {id:'f1'}), (f3:Food {id:'f3'}), (f4:Food {id:'f4'}), (f6:Food {id:'f6'}),
+      (l1:Location {id:'l1'}), (l2:Location {id:'l2'}), (l3:Location {id:'l3'}),
+      (t1:Technique {id:'t1'}), (t2:Technique {id:'t2'}),
+      (fig1:Figure {id:'fig1'}), (fig2:Figure {id:'fig2'}), (fig3:Figure {id:'fig3'})
+MERGE (l3)-[:PART_OF]->(l2)
+MERGE (f1)-[:BEST_WITH]->(f4)
+MERGE (f1)-[:PRACTICE_WITH]->(t2)
+MERGE (f3)-[:PRACTICE_WITH]->(t1)
+MERGE (f3)-[:TASTE_OF]->(l1)
+MERGE (t1)-[:TAUGHT_BY]->(fig2)
+MERGE (fig3)-[:LEARNS]->(t1)
+MERGE (fig1)-[:MENTORS]->(fig3);
+
+// —— 非遗技艺与产地 / 食材 ——
+MATCH (t_yang:Technique {id:'t_yang'}), (t_yangcd:Technique {id:'t_yangcd'}), (t_jzby:Technique {id:'t_jzby'}),
+      (l_pz:Location {id:'l_pz'}), (l_jz:Location {id:'l_jz'}), (f_yt:Food {id:'f_yt'}), (f_jzby:Food {id:'f_jzby'})
+MERGE (t_yang)-[:ORIGIN_IN]->(l_pz)
+MERGE (t_yangcd)-[:ORIGIN_IN]->(l_pz)
+MERGE (f_yt)-[:CORE_OF]->(t_yang)
+MERGE (f_jzby)-[:RELATED_TO]->(t_jzby)
+MERGE (t_jzby)-[:ORIGIN_IN]->(l_jz);
+
+MATCH (t_gx:Technique {id:'t_gx'}), (l_gx:Location {id:'l_gx'}) MERGE (t_gx)-[:ORIGIN_IN]->(l_gx);
+MATCH (t_ax:Technique {id:'t_ax'}), (l_xj:Location {id:'l_xj'}) MERGE (t_ax)-[:ORIGIN_IN]->(l_xj);
+MATCH (t_nz:Technique {id:'t_nz'}), (l_tfx:Location {id:'l_tfx'}) MERGE (t_nz)-[:ORIGIN_IN]->(l_tfx);
+MATCH (t_pxd:Technique {id:'t_pxd'}), (f6:Food {id:'f6'}), (l_pidu:Location {id:'l_pidu'}) MERGE (t_pxd)-[:SOURCE_OF]->(f6) MERGE (t_pxd)-[:ORIGIN_IN]->(l_pidu);
+
+// —— 传承人 -> 技艺 / 品牌 ——
+MATCH (fg:Figure {id:'fig_yyq'}), (tx:Technique {id:'t_yang'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_oys'}), (tx:Technique {id:'t_yangcd'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_xjy'}), (tx:Technique {id:'t_nz'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_ljx'}), (tx:Technique {id:'t1'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_tl'}), (tx:Technique {id:'t_yz'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_jx'}), (tx:Technique {id:'t_dt'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_gk'}), (tx:Technique {id:'t_hx'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_ylw'}), (tx:Technique {id:'t_hj'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_lb'}), (tx:Technique {id:'t2'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_mxp'}), (tx:Technique {id:'t1'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_wj'}), (tx:Technique {id:'t_yy'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_whj'}), (tx:Technique {id:'t1'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_ljz'}), (tx:Technique {id:'t_mw'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_ysq'}), (tx:Technique {id:'t_su'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_wdx'}), (tx:Technique {id:'t_zm'}) MERGE (fg)-[:INHERITS]->(tx);
+MATCH (fg:Figure {id:'fig_ljx'}), (br:Restaurant {id:'r_sjl'}) MERGE (fg)-[:REPRESENTS]->(br);
+MATCH (fg:Figure {id:'fig_tl'}), (br:Restaurant {id:'r_cw'}) MERGE (fg)-[:REPRESENTS]->(br);
+MATCH (fg:Figure {id:'fig_jx'}), (br:Restaurant {id:'r_sdx'}) MERGE (fg)-[:REPRESENTS]->(br);
+
+// —— 豆瓣与底料 ——
+MATCH (f6:Food {id:'f6'}), (f3:Food {id:'f3'}), (t_pxd:Technique {id:'t_pxd'}), (t1:Technique {id:'t1'})
+MERGE (f6)-[:USED_IN]->(f3)
+MERGE (f6)-[:CRAFT_BY]->(t_pxd)
+MERGE (f3)-[:CRAFT_BY]->(t1);
